@@ -1,6 +1,6 @@
-public import RFC_2045
+public import IETF_RFC_2045
 
-extension IETF.RFC.`2045`.Parameter.Name: Encodable, Decodable {
+extension IETF.RFC.`2045`.ContentTransferEncoding: Encodable, Decodable {
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.singleValueContainer()

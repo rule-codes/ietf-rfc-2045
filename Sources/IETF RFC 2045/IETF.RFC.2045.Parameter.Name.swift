@@ -19,22 +19,30 @@ extension IETF.RFC.`2045`.Parameter {
 extension IETF.RFC.`2045`.Parameter.Name: Hashable {
 
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(rawValue.lowercased())
+        hasher.combine(folded)
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.rawValue.lowercased() == rhs.rawValue.lowercased()
+        lhs.folded == rhs.folded
     }
 
     public static func == (lhs: Self, rhs: String) -> Bool {
-        lhs.rawValue.lowercased() == rhs.lowercased()
+        lhs.folded == rhs.lowercased()
     }
 }
 
 extension IETF.RFC.`2045`.Parameter.Name: Comparable {
 
     public static func < (lhs: Self, rhs: Self) -> Bool {
-        lhs.rawValue.lowercased() < rhs.rawValue.lowercased()
+        lhs.folded < rhs.folded
+    }
+}
+
+extension IETF.RFC.`2045`.Parameter.Name {
+
+    /// The name in lower case: parameter names compare without regard to case (RFC 2045 §5.1).
+    var folded: String {
+        rawValue.lowercased()
     }
 }
 

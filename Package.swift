@@ -13,12 +13,12 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "RFC 2045",
-            targets: ["RFC 2045"]
+            name: "IETF RFC 2045",
+            targets: ["IETF RFC 2045"]
         ),
         .library(
-            name: "RFC 2045 Foundation Integration",
-            targets: ["RFC 2045 Foundation Integration"]
+            name: "IETF RFC 2045 Foundation Integration",
+            targets: ["IETF RFC 2045 Foundation Integration"]
         ),
     ],
     traits: [
@@ -66,7 +66,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 2045",
+            name: "IETF RFC 2045",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "ASCII", package: "ascii"),
@@ -80,15 +80,15 @@ let package = Package(
             ]
         ),
         .target(
-            name: "RFC 2045 Foundation Integration",
+            name: "IETF RFC 2045 Foundation Integration",
             dependencies: [
-                .target(name: "RFC 2045")
+                .target(name: "IETF RFC 2045")
             ]
         ),
         .testTarget(
-            name: "RFC 2045 Tests",
+            name: "IETF RFC 2045 Tests",
             dependencies: [
-                .target(name: "RFC 2045"),
+                .target(name: "IETF RFC 2045"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "RFC 5322", package: "ietf-rfc-5322"),
@@ -100,10 +100,10 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "RFC 2045 Foundation Integration Tests",
+            name: "IETF RFC 2045 Foundation Integration Tests",
             dependencies: [
-                .target(name: "RFC 2045"),
-                .target(name: "RFC 2045 Foundation Integration"),
+                .target(name: "IETF RFC 2045"),
+                .target(name: "IETF RFC 2045 Foundation Integration"),
             ]
         ),
     ],

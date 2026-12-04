@@ -6,7 +6,7 @@
     import Parser
     import Serializer
 
-    extension IETF.RFC.`2045`.Charset {
+    extension IETF.RFC.`2045`.Parameter.Name {
         public struct Coder<
             Input: Cursor.`Protocol`<Byte, Never>,
             Buffer: RangeReplaceableCollection<Byte>
@@ -17,16 +17,16 @@
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
     }
 
-    extension IETF.RFC.`2045`.Charset.Coder {
-        public typealias Output = IETF.RFC.`2045`.Charset
+    extension IETF.RFC.`2045`.Parameter.Name.Coder {
+        public typealias Output = IETF.RFC.`2045`.Parameter.Name
 
-        public typealias Failure = IETF.RFC.`2045`.Charset.Error
+        public typealias Failure = IETF.RFC.`2045`.Parameter.Name.Error
 
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
             let start = input.checkpoint
             let bytes = Scan.run(&input, while: IETF.RFC.`2045`.Grammar.isTokenCharacter)
             do throws(Failure) {
-                return try IETF.RFC.`2045`.Charset(ascii: bytes)
+                return try IETF.RFC.`2045`.Parameter.Name(ascii: bytes)
             } catch {
                 input.seek(to: start)
                 throw error
@@ -37,7 +37,7 @@
             _ output: Output,
             into buffer: inout Buffer
         ) throws(Failure) {
-            Scan.append(output.rawValue, into: &buffer)
+            Scan.append(output.description, into: &buffer)
         }
     }
 #endif

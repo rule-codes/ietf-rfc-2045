@@ -3,21 +3,19 @@
     public import Binary
     public import Byte
 
-    extension IETF.RFC.`2045`.Parameter.Name: ASCII.Parseable {}
+    extension IETF.RFC.`2045`.Charset: ASCII.Parseable {}
 
-    extension IETF.RFC.`2045`.Parameter.Name: ASCII.Serializable,
-        Binary.Serializable
-    {
+    extension IETF.RFC.`2045`.Charset: ASCII.Serializable, Binary.Serializable {
 
         public static func serialize<Buffer: RangeReplaceableCollection>(
-            _ value: IETF.RFC.`2045`.Parameter.Name,
+            _ value: IETF.RFC.`2045`.Charset,
             into buffer: inout Buffer
         ) where Buffer.Element == ASCII.Code {
             Scan.append(value.rawValue, into: &buffer)
         }
 
         public static func serialize<Buffer: RangeReplaceableCollection>(
-            _ value: IETF.RFC.`2045`.Parameter.Name,
+            _ value: IETF.RFC.`2045`.Charset,
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
             Scan.append(value.rawValue, into: &buffer)
@@ -26,8 +24,8 @@
 
     extension [Byte] {
 
-        public init(_ name: IETF.RFC.`2045`.Parameter.Name) {
-            self = [Byte](name.rawValue.utf8.lazy.map(Byte.init(bitPattern:)))
+        public init(_ charset: IETF.RFC.`2045`.Charset) {
+            self = [Byte](charset.description.utf8.lazy.map(Byte.init(bitPattern:)))
         }
     }
 #endif
