@@ -40,7 +40,7 @@
 
                 buffer.append(ASCII.Code.semicolon.byte)
                 buffer.append(ASCII.Code.space.byte)
-                Scan.append(name.rawValue, into: &buffer)
+                Scan.append(name.description, into: &buffer)
                 buffer.append(ASCII.Code.equalsSign.byte)
 
                 if IETF.RFC.`2045`.Grammar.requiresQuoting(parameterValue) {

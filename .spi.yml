@@ -2,5 +2,5 @@ version: 1
 builder:
   configs:
   - documentation_targets:
-    - RFC 2045
-    - RFC 2045 Foundation Integration
+    - IETF RFC 2045
+    - IETF RFC 2045 Foundation Integration

@@ -70,7 +70,10 @@
                     break fields
                 }
 
-                guard let name = try? IETF.RFC.`2045`.Parameter.Name(ascii: nameBytes) else {
+                let name: IETF.RFC.`2045`.Parameter.Name
+                do throws(IETF.RFC.`2045`.Parameter.Name.Error) {
+                    name = try IETF.RFC.`2045`.Parameter.Name(ascii: nameBytes)
+                } catch {
                     input.seek(to: mark)
                     break fields
                 }

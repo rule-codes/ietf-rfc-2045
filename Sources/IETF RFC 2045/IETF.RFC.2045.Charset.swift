@@ -19,21 +19,29 @@ extension IETF.RFC.`2045` {
 extension IETF.RFC.`2045`.Charset: Hashable {
 
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(rawValue.uppercased())
+        hasher.combine(folded)
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.rawValue.uppercased() == rhs.rawValue.uppercased()
+        lhs.folded == rhs.folded
     }
 
     public static func == (lhs: Self, rhs: String) -> Bool {
-        lhs.rawValue.uppercased() == rhs.uppercased()
+        lhs.folded == rhs.uppercased()
     }
 }
 
 public func == (lhs: IETF.RFC.`2045`.Charset?, rhs: String) -> Bool {
     guard let lhs else { return false }
-    return lhs.rawValue.uppercased() == rhs.uppercased()
+    return lhs.folded == rhs.uppercased()
+}
+
+extension IETF.RFC.`2045`.Charset {
+
+    /// The name in upper case: charset names compare without regard to case (RFC 2045 §5.1).
+    var folded: String {
+        rawValue.uppercased()
+    }
 }
 
 extension IETF.RFC.`2045`.Charset: Swift::RawRepresentable {

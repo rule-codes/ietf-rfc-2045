@@ -263,8 +263,11 @@ extension IETF.RFC.`2045`.ContentType {
 extension IETF.RFC.`2045`.ContentType {
 
     public var charset: IETF.RFC.`2045`.Charset? {
-        parameters[.charset].flatMap { value in
-            try? IETF.RFC.`2045`.Charset(value)
+        guard let value = parameters[.charset] else { return nil }
+        do throws(IETF.RFC.`2045`.Charset.Error) {
+            return try IETF.RFC.`2045`.Charset(value)
+        } catch {
+            return nil
         }
     }
 

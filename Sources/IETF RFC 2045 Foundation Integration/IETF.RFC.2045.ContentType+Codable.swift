@@ -1,4 +1,4 @@
-public import RFC_2045
+public import IETF_RFC_2045
 
 extension IETF.RFC.`2045`.ContentType: Encodable, Decodable {
 
@@ -36,7 +36,7 @@ extension IETF.RFC.`2045`.ContentType: Encodable, Decodable {
         var parameters: [String: String] = [:]
         parameters.reserveCapacity(self.parameters.count)
         for (name, value) in self.parameters {
-            parameters[name.rawValue] = value
+            parameters[name.description] = value
         }
 
         try container.encode(parameters, forKey: .parameters)

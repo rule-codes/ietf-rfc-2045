@@ -1,6 +1,6 @@
 import Foundation
-import RFC_2045
-import RFC_2045_Foundation_Integration
+import IETF_RFC_2045
+import IETF_RFC_2045_Foundation_Integration
 import Testing
 
 @Suite
