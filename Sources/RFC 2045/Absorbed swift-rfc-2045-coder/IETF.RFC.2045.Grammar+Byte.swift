@@ -9,7 +9,7 @@
             ASCII.Code.rightParenthesis.byte,
             ASCII.Code.lessThanSign.byte,
             ASCII.Code.greaterThanSign.byte,
-            ASCII.Code.atSign.byte,
+            ASCII.Code.commercialAt.byte,
             ASCII.Code.comma.byte,
             ASCII.Code.semicolon.byte,
             ASCII.Code.colon.byte,

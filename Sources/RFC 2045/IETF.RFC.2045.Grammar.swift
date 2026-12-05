@@ -12,7 +12,7 @@ extension IETF.RFC.`2045`.Grammar {
         ASCII.Code.rightParenthesis,
         ASCII.Code.lessThanSign,
         ASCII.Code.greaterThanSign,
-        ASCII.Code.atSign,
+        ASCII.Code.commercialAt,
         ASCII.Code.comma,
         ASCII.Code.semicolon,
         ASCII.Code.colon,
