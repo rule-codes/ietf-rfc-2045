@@ -1,5 +1,5 @@
 import IETF_RFC_2045
-import RFC_5322
+import IETF_RFC_5322
 import Testing
 
 enum `IETF.RFC.5322.Header.Name Tests` {}

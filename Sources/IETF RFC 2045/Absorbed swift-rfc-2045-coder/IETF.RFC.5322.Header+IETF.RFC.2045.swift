@@ -1,5 +1,5 @@
 #if Coder
-    public import RFC_5322
+    public import IETF_RFC_5322
 
     extension IETF.RFC.`5322`.Header.Value {
 
