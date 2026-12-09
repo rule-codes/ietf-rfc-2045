@@ -1,6 +1,6 @@
 # ietf-rfc-2045
 
-Use this package when you need to read, build or write the MIME header values of RFC 2045: a `Content-Type` with its parameters, a `Content-Transfer-Encoding`, or a charset name. Start from `IETF.RFC.`2045`.ContentType`, and from `IETF.RFC.`2045`.ContentTransferEncoding` or `IETF.RFC.`2045`.Charset` for those fields alone. For multipart bodies and boundaries, use ietf-rfc-2046. To convert a content type to and from the RFC 9110 media type, use swift-media-type-standard.
+Use this package when you need to read, build or write the MIME header values of RFC 2045: a `Content-Type` with its parameters, a `Content-Transfer-Encoding`, or a charset name. Start from `IETF.RFC.`2045`.ContentType`, and from `IETF.RFC.`2045`.ContentTransferEncoding` or `IETF.RFC.`2045`.Charset` for those fields alone. For multipart bodies and boundaries, use ietf-rfc-2046. To convert a content type to and from the RFC 9110 media type, use ietf-rfc-2045.
 
 ## Laws
 
