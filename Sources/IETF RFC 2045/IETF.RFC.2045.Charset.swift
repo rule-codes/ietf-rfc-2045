@@ -38,7 +38,6 @@ public func == (lhs: IETF.RFC.`2045`.Charset?, rhs: String) -> Bool {
 
 extension IETF.RFC.`2045`.Charset {
 
-    /// The name in upper case: charset names compare without regard to case (RFC 2045 §5.1).
     var folded: String {
         rawValue.uppercased()
     }

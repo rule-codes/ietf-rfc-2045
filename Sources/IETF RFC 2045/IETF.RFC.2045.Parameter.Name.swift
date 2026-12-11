@@ -40,7 +40,6 @@ extension IETF.RFC.`2045`.Parameter.Name: Comparable {
 
 extension IETF.RFC.`2045`.Parameter.Name {
 
-    /// The name in lower case: parameter names compare without regard to case (RFC 2045 §5.1).
     var folded: String {
         rawValue.lowercased()
     }
