@@ -33,14 +33,14 @@
 
         @Test
         func `reads a media type and stops at the first foreign byte`() throws {
-            var input: ArraySlice<Byte> = "text/plain\r\nContent-Length: 12"
+            var input = [Byte](utf8: "text/plain\r\nContent-Length: 12")[...]
             #expect(try IETF.RFC.`2045`.ContentType.coder.parse(&input) == IETF.RFC.`2045`.ContentType.textPlain)
             #expect(input.first == ASCII.Code.cr.byte)
         }
 
         @Test
         func `reads a media type with a parameter`() throws {
-            var input: ArraySlice<Byte> = "text/html; charset=UTF-8"
+            var input = [Byte](utf8: "text/html; charset=UTF-8")[...]
             let contentType = try IETF.RFC.`2045`.ContentType.coder.parse(&input)
             #expect(contentType == IETF.RFC.`2045`.ContentType.textHTMLUTF8)
             #expect(contentType.charset == IETF.RFC.`2045`.Charset.utf8)
@@ -49,7 +49,7 @@
 
         @Test
         func `reads a quoted parameter value`() throws {
-            var input: ArraySlice<Byte> = #"multipart/mixed; boundary="----=_Part 1234""#
+            var input = [Byte](utf8: #"multipart/mixed; boundary="----=_Part 1234""#)[...]
             let contentType = try IETF.RFC.`2045`.ContentType.coder.parse(&input)
             #expect(contentType.boundary == "----=_Part 1234")
             #expect(contentType.isMultipart)
@@ -57,7 +57,7 @@
 
         @Test
         func `reads a parameter list whose names match case-insensitively`() throws {
-            var input: ArraySlice<Byte> = "multipart/mixed; BOUNDARY=abc; Charset=UTF-8"
+            var input = [Byte](utf8: "multipart/mixed; BOUNDARY=abc; Charset=UTF-8")[...]
             let contentType = try IETF.RFC.`2045`.ContentType.coder.parse(&input)
             #expect(contentType.boundary == "abc")
             #expect(contentType.parameters[.charset] == "UTF-8")
@@ -65,7 +65,7 @@
 
         @Test
         func `leaves a malformed parameter unread`() throws {
-            var input: ArraySlice<Byte> = "text/plain; charset"
+            var input = [Byte](utf8: "text/plain; charset")[...]
             let contentType = try IETF.RFC.`2045`.ContentType.coder.parse(&input)
             #expect(contentType == IETF.RFC.`2045`.ContentType.textPlain)
             #expect(String(decoding: input, as: UTF8.self) == "; charset")
@@ -73,7 +73,7 @@
 
         @Test
         func `restores the cursor when the media type has no separator`() {
-            var input: ArraySlice<Byte> = "text plain"
+            var input = [Byte](utf8: "text plain")[...]
             #expect(throws: IETF.RFC.`2045`.ContentType.Error.missingSeparator("text")) {
                 try IETF.RFC.`2045`.ContentType.coder.parse(&input)
             }
@@ -155,20 +155,20 @@
 
         @Test
         func `reads a mechanism name and stops at the first foreign byte`() throws {
-            var input: ArraySlice<Byte> = "base64\r\n"
+            var input = [Byte](utf8: "base64\r\n")[...]
             #expect(try IETF.RFC.`2045`.ContentTransferEncoding.coder.parse(&input) == .base64)
             #expect(input.first == ASCII.Code.cr.byte)
         }
 
         @Test
         func `reads a mechanism name case-insensitively`() throws {
-            var input: ArraySlice<Byte> = "Quoted-Printable"
+            var input = [Byte](utf8: "Quoted-Printable")[...]
             #expect(try IETF.RFC.`2045`.ContentTransferEncoding.coder.parse(&input) == .quotedPrintable)
         }
 
         @Test
         func `restores the cursor on an unknown mechanism name`() {
-            var input: ArraySlice<Byte> = "uuencode"
+            var input = [Byte](utf8: "uuencode")[...]
             #expect(
                 throws: IETF.RFC.`2045`.ContentTransferEncoding.Error.unrecognizedEncoding("uuencode")
             ) {
@@ -217,7 +217,7 @@
 
         @Test
         func `reads a charset identifier and stops at the first foreign byte`() throws {
-            var input: ArraySlice<Byte> = "utf-8; rest"
+            var input = [Byte](utf8: "utf-8; rest")[...]
             #expect(try IETF.RFC.`2045`.Charset.coder.parse(&input) == IETF.RFC.`2045`.Charset.utf8)
             #expect(input.first == ASCII.Code.semicolon.byte)
         }
@@ -245,7 +245,7 @@
 
         @Test
         func `restores the cursor on an empty charset identifier`() {
-            var input: ArraySlice<Byte> = "; charset=UTF-8"
+            var input = [Byte](utf8: "; charset=UTF-8")[...]
             #expect(throws: IETF.RFC.`2045`.Charset.Error.empty) {
                 try IETF.RFC.`2045`.Charset.coder.parse(&input)
             }
@@ -257,7 +257,7 @@
 
         @Test
         func `reads a parameter name and stops at the equals sign`() throws {
-            var input: ArraySlice<Byte> = "boundary=abc"
+            var input = [Byte](utf8: "boundary=abc")[...]
             #expect(try IETF.RFC.`2045`.Parameter.Name.coder.parse(&input) == IETF.RFC.`2045`.Parameter.Name.boundary)
             #expect(input.first == ASCII.Code.equalsSign.byte)
         }
