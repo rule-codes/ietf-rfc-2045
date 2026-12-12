@@ -1,12 +1,14 @@
-import ASCII
-import Byte
+public import ASCII
+public import Byte
 
 extension IETF.RFC.`2045` {
 
+    @usableFromInline
     enum Grammar {}
 }
 
 extension IETF.RFC.`2045`.Grammar {
+    @usableFromInline
     static let tspecials: Set<ASCII.Code> = [
         ASCII.Code.leftParenthesis,
         ASCII.Code.rightParenthesis,
@@ -25,6 +27,7 @@ extension IETF.RFC.`2045`.Grammar {
         ASCII.Code.equalsSign,
     ]
 
+    @usableFromInline
     static func isTokenCharacter(_ code: ASCII.Code) -> Bool {
         code.isVisible && !tspecials.contains(code)
     }
@@ -50,6 +53,7 @@ extension IETF.RFC.`2045`.Grammar {
         return codes[start..<end]
     }
 
+    @inlinable
     static func codes<Bytes: Swift::Collection>(
         _ bytes: Bytes
     ) throws(ASCII.Code.Error) -> [ASCII.Code] where Bytes.Element == Byte {
@@ -61,7 +65,24 @@ extension IETF.RFC.`2045`.Grammar {
         return built
     }
 
+    @inlinable
+    static func isASCII<Units: Swift::Sequence>(_ units: Units) -> Bool where Units.Element == UInt8 {
+        units.allSatisfy { $0 < 0x80 }
+    }
+
     static func string(_ codes: some Swift::Collection<ASCII.Code>) -> String {
-        String(decoding: codes.lazy.map({ $0.underlying }), as: UTF8.self)
+        var result = ""
+        for code in codes { result.unicodeScalars.append(Unicode.Scalar(code.underlying)) }
+        return result
+    }
+
+    @inlinable
+    static func text<Bytes: Swift::Collection>(_ bytes: Bytes) -> String where Bytes.Element == Byte {
+        var result = ""
+        for byte in bytes {
+            guard byte.bitPattern < 0x80 else { return String(decoding: bytes, as: UTF8.self) }
+            result.unicodeScalars.append(Unicode.Scalar(byte.bitPattern))
+        }
+        return result
     }
 }

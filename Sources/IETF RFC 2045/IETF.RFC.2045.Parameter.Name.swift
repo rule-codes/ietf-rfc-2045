@@ -1,4 +1,4 @@
-import ASCII
+public import ASCII
 public import Byte
 
 extension IETF.RFC.`2045`.Parameter {
@@ -66,33 +66,38 @@ extension IETF.RFC.`2045`.Parameter.Name: CustomStringConvertible {
 extension IETF.RFC.`2045`.Parameter.Name {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try Self.validate(string.utf8) { String(string) }
+        self.init(__unchecked: (), rawValue: String(string))
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
+        try Self.validate(bytes.lazy.map(\.bitPattern)) { IETF.RFC.`2045`.Grammar.text(bytes) }
+        self.init(__unchecked: (), rawValue: IETF.RFC.`2045`.Grammar.text(bytes))
+    }
 
-        guard !bytes.isEmpty else {
+    @inlinable
+    static func validate<Units: Swift::Collection>(
+        _ units: Units,
+        text: () -> String
+    ) throws(Error) where Units.Element == UInt8 {
+
+        guard !units.isEmpty else {
             throw Error.empty
         }
 
-        let codes: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            var built: [ASCII.Code] = []
-            built.reserveCapacity(bytes.count)
-            for byte in bytes {
-                built.append(try ASCII.Code(byte))
-            }
-            codes = built
-        } catch {
-            throw Error.nonASCII(String(decoding: bytes, as: UTF8.self))
+        guard IETF.RFC.`2045`.Grammar.isASCII(units) else {
+            throw Error.nonASCII(text())
         }
 
-        for code in codes {
+        for unit in units {
+
+            let code = ASCII.Code(unit)
 
             guard code.isVisible else {
                 throw Error.invalidCharacter(
-                    String(decoding: bytes, as: UTF8.self),
+                    text(),
                     byte: code,
                     reason: "Parameter names must not contain control characters or space"
                 )
@@ -100,14 +105,12 @@ extension IETF.RFC.`2045`.Parameter.Name {
 
             guard !IETF.RFC.`2045`.Grammar.tspecials.contains(code) else {
                 throw Error.invalidCharacter(
-                    String(decoding: bytes, as: UTF8.self),
+                    text(),
                     byte: code,
                     reason: "Parameter names must not contain tspecials: ()<>@,;:\\\"/[]?="
                 )
             }
         }
-
-        self.init(__unchecked: (), rawValue: String(decoding: bytes, as: UTF8.self))
     }
 }
 

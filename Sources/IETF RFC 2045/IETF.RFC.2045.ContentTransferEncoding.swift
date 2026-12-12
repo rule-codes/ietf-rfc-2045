@@ -1,4 +1,4 @@
-import ASCII
+public import ASCII
 public import Byte
 
 extension IETF.RFC.`2045` {
@@ -50,51 +50,55 @@ extension IETF.RFC.`2045`.ContentTransferEncoding: CustomStringConvertible {
 extension IETF.RFC.`2045`.ContentTransferEncoding {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try self.init(units: string.utf8) { String(string) }
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
+        try self.init(units: bytes.lazy.map(\.bitPattern)) { IETF.RFC.`2045`.Grammar.text(bytes) }
+    }
 
-        let codes: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            var built: [ASCII.Code] = []
-            built.reserveCapacity(bytes.count)
-            for byte in bytes {
-                built.append(try ASCII.Code(byte))
+    @inlinable
+    init<Units: Swift::Collection>(
+        units: Units,
+        text: () -> String
+    ) throws(Error) where Units.Element == UInt8 {
+
+        guard IETF.RFC.`2045`.Grammar.isASCII(units) else {
+            throw Error.nonASCII(text())
+        }
+
+        var trimmedStart: Units.Index?
+        var trimmedEnd = units.startIndex
+        var index = units.startIndex
+        while index != units.endIndex {
+            let next = units.index(after: index)
+            let code = ASCII.Code(units[index])
+            if code != ASCII.Code.space && code != ASCII.Code.htab {
+                if trimmedStart == nil { trimmedStart = index }
+                trimmedEnd = next
             }
-            codes = built
-        } catch {
-            throw Error.nonASCII(String(decoding: bytes, as: UTF8.self))
+            index = next
         }
 
-        var trimStart = codes.startIndex
-        var trimEnd = codes.endIndex
-        while trimStart < trimEnd,
-            codes[trimStart] == ASCII.Code.space || codes[trimStart] == ASCII.Code.htab
-        {
-            trimStart += 1
-        }
-        while trimEnd > trimStart,
-            codes[trimEnd - 1] == ASCII.Code.space || codes[trimEnd - 1] == ASCII.Code.htab
-        {
-            trimEnd -= 1
-        }
-        let trimmed = codes[trimStart..<trimEnd]
-
-        guard !trimmed.isEmpty else {
+        guard let trimmedStart else {
             throw Error.empty
         }
 
-        let normalized = String(
-            decoding: trimmed.lazy.map { $0.lowercased().underlying },
-            as: UTF8.self
-        )
-
-        guard let encoding = IETF.RFC.`2045`.ContentTransferEncoding(rawValue: normalized) else {
-            throw Error.unrecognizedEncoding(String(decoding: bytes, as: UTF8.self))
+        let trimmed = units[trimmedStart..<trimmedEnd]
+        for encoding in Self.all
+        where trimmed.elementsEqual(
+            encoding.rawValue.utf8,
+            by: { ASCII.Code($0).lowercased().underlying == $1 }
+        ) {
+            self = encoding
+            return
         }
 
-        self = encoding
+        throw Error.unrecognizedEncoding(text())
     }
+
+    @usableFromInline
+    static let all: [Self] = [.sevenBit, .eightBit, .binary, .quotedPrintable, .base64]
 }

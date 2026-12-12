@@ -9,6 +9,7 @@
         Binary.Serializable
     {
 
+        @inlinable
         public static func serialize<Buffer: RangeReplaceableCollection>(
             _ value: IETF.RFC.`2045`.Parameter.Name,
             into buffer: inout Buffer
@@ -16,6 +17,7 @@
             Scan.append(value.rawValue, into: &buffer)
         }
 
+        @inlinable
         public static func serialize<Buffer: RangeReplaceableCollection>(
             _ value: IETF.RFC.`2045`.Parameter.Name,
             into buffer: inout Buffer

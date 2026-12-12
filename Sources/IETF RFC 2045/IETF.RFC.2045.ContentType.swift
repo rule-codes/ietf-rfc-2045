@@ -1,4 +1,4 @@
-import ASCII
+public import ASCII
 public import Byte
 
 extension IETF.RFC.`2045` {
@@ -68,14 +68,13 @@ extension IETF.RFC.`2045`.ContentType {
 
     private static func validate(token: String) throws(Error) {
 
-        let codes: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            codes = try IETF.RFC.`2045`.Grammar.codes(token.utf8.lazy.map(Byte.init(bitPattern:)))
-        } catch {
+        guard IETF.RFC.`2045`.Grammar.isASCII(token.utf8) else {
             throw Error.nonASCII(token)
         }
 
-        for code in codes {
+        for unit in token.utf8 {
+
+            let code = ASCII.Code(unit)
 
             guard code.isVisible else {
                 throw Error.invalidCharacter(
@@ -99,9 +98,10 @@ extension IETF.RFC.`2045`.ContentType {
 extension IETF.RFC.`2045`.ContentType {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
 
@@ -113,8 +113,14 @@ extension IETF.RFC.`2045`.ContentType {
         do throws(ASCII.Code.Error) {
             codes = try IETF.RFC.`2045`.Grammar.codes(bytes)
         } catch {
-            throw Error.nonASCII(String(decoding: bytes, as: UTF8.self))
+            throw Error.nonASCII(IETF.RFC.`2045`.Grammar.text(bytes))
         }
+
+        try self.init(codes: codes)
+    }
+
+    @usableFromInline
+    init(codes: [ASCII.Code]) throws(Error) {
 
         let text = IETF.RFC.`2045`.Grammar.string(codes)
 

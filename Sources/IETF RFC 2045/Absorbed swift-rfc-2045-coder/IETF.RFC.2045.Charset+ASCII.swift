@@ -7,6 +7,7 @@
 
     extension IETF.RFC.`2045`.Charset: ASCII.Serializable, Binary.Serializable {
 
+        @inlinable
         public static func serialize<Buffer: RangeReplaceableCollection>(
             _ value: IETF.RFC.`2045`.Charset,
             into buffer: inout Buffer
@@ -14,6 +15,7 @@
             Scan.append(value.rawValue, into: &buffer)
         }
 
+        @inlinable
         public static func serialize<Buffer: RangeReplaceableCollection>(
             _ value: IETF.RFC.`2045`.Charset,
             into buffer: inout Buffer

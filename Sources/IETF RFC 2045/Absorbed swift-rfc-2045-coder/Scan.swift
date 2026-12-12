@@ -1,8 +1,9 @@
 #if Coder
-    import ASCII
-    import Byte
+    public import ASCII
+    public import Byte
     import Cursor
 
+    @usableFromInline
     enum Scan {
     }
 
@@ -42,6 +43,7 @@
             byte == ASCII.Code.space.byte || byte == ASCII.Code.htab.byte
         }
 
+        @inlinable
         static func append<Buffer: RangeReplaceableCollection<Byte>>(
             _ string: String,
             into buffer: inout Buffer
@@ -49,6 +51,7 @@
             buffer.append(contentsOf: string.utf8.lazy.map(Byte.init(bitPattern:)))
         }
 
+        @inlinable
         static func append<Buffer: RangeReplaceableCollection<ASCII.Code>>(
             _ string: String,
             into buffer: inout Buffer

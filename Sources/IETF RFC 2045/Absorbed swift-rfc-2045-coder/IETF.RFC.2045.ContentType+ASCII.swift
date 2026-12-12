@@ -9,55 +9,124 @@
         Binary.Serializable
     {
 
+        @inlinable
         public static func serialize<Buffer: RangeReplaceableCollection>(
             _ value: IETF.RFC.`2045`.ContentType,
             into buffer: inout Buffer
         ) where Buffer.Element == ASCII.Code {
-            buffer.append(
-                contentsOf: canonical(value).lazy.map { ASCII.Code(unchecked: $0) }
-            )
+            write(value, into: &buffer) { ASCII.Code($0) }
         }
 
+        @inlinable
         public static func serialize<Buffer: RangeReplaceableCollection>(
             _ value: IETF.RFC.`2045`.ContentType,
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
-            buffer.append(contentsOf: canonical(value))
+            write(value, into: &buffer) { Byte(bitPattern: $0) }
         }
 
         static func canonical(_ value: IETF.RFC.`2045`.ContentType) -> [Byte] {
-
             var buffer: [Byte] = []
-            buffer.reserveCapacity(
-                value.type.count + 1 + value.subtype.count + (value.parameters.count * 30)
-            )
+            write(value, into: &buffer) { Byte(bitPattern: $0) }
+            return buffer
+        }
 
-            Scan.append(value.type, into: &buffer)
-            buffer.append(ASCII.Code.solidus.byte)
-            Scan.append(value.subtype, into: &buffer)
+        @inlinable
+        static func write<Buffer: RangeReplaceableCollection>(
+            _ value: IETF.RFC.`2045`.ContentType,
+            into buffer: inout Buffer,
+            _ element: (UInt8) -> Buffer.Element
+        ) {
+            buffer.reserveCapacity(buffer.count + capacity(of: value))
 
+            for unit in value.type.utf8 { buffer.append(element(unit)) }
+            buffer.append(element(ASCII.Code.solidus.underlying))
+            for unit in value.subtype.utf8 { buffer.append(element(unit)) }
+
+            forEachParameter(of: value) { name, parameterValue in
+                write(name: name, value: parameterValue, into: &buffer, element)
+            }
+        }
+
+        @usableFromInline
+        static func capacity(of value: IETF.RFC.`2045`.ContentType) -> Int {
+            var capacity = value.type.utf8.count + 1 + value.subtype.utf8.count
+            for (name, parameterValue) in value.parameters {
+                capacity += 3 + name.description.utf8.count + 2 + 2 * parameterValue.utf8.count
+            }
+            return capacity
+        }
+
+        @inlinable
+        static func forEachParameter(
+            of value: IETF.RFC.`2045`.ContentType,
+            _ body: (IETF.RFC.`2045`.Parameter.Name, String) -> Void
+        ) {
+            guard value.parameters.count > 1 else {
+                for (name, parameterValue) in value.parameters { body(name, parameterValue) }
+                return
+            }
             for (name, parameterValue) in value.parameters.sorted(by: { $0.key < $1.key }) {
+                body(name, parameterValue)
+            }
+        }
 
-                buffer.append(ASCII.Code.semicolon.byte)
-                buffer.append(ASCII.Code.space.byte)
-                Scan.append(name.description, into: &buffer)
-                buffer.append(ASCII.Code.equalsSign.byte)
+        @inlinable
+        static func write<Buffer: RangeReplaceableCollection>(
+            name: IETF.RFC.`2045`.Parameter.Name,
+            value: String,
+            into buffer: inout Buffer,
+            _ element: (UInt8) -> Buffer.Element
+        ) {
+            buffer.append(element(ASCII.Code.semicolon.underlying))
+            buffer.append(element(ASCII.Code.space.underlying))
+            for unit in name.description.utf8 { buffer.append(element(unit)) }
+            buffer.append(element(ASCII.Code.equalsSign.underlying))
 
-                if IETF.RFC.`2045`.Grammar.requiresQuoting(parameterValue) {
-                    buffer.append(contentsOf: IETF.RFC.`2045`.Grammar.quoted(parameterValue))
-                } else {
-                    Scan.append(parameterValue, into: &buffer)
-                }
+            guard IETF.RFC.`2045`.Grammar.requiresQuoting(value) else {
+                for unit in value.utf8 { buffer.append(element(unit)) }
+                return
             }
 
-            return buffer
+            buffer.append(element(ASCII.Code.quotationMark.underlying))
+            for unit in value.utf8 {
+                if unit == ASCII.Code.quotationMark.underlying
+                    || unit == ASCII.Code.reverseSolidus.underlying
+                {
+                    buffer.append(element(ASCII.Code.reverseSolidus.underlying))
+                }
+                buffer.append(element(unit))
+            }
+            buffer.append(element(ASCII.Code.quotationMark.underlying))
         }
     }
 
     extension IETF.RFC.`2045`.ContentType: Swift::RawRepresentable {
 
         public var rawValue: String {
-            String(decoding: IETF.RFC.`2045`.ContentType.canonical(self), as: UTF8.self)
+            var result = ""
+            result.reserveCapacity(IETF.RFC.`2045`.ContentType.capacity(of: self))
+            result += type
+            result += "/"
+            result += subtype
+            IETF.RFC.`2045`.ContentType.forEachParameter(of: self) { name, value in
+                result += "; "
+                result += name.description
+                result += "="
+                guard IETF.RFC.`2045`.Grammar.requiresQuoting(value) else {
+                    result += value
+                    return
+                }
+                result += "\""
+                for character in value {
+                    if character == "\"" || character == "\\" {
+                        result += "\\"
+                    }
+                    result.append(character)
+                }
+                result += "\""
+            }
+            return result
         }
 
         public init?(rawValue: String) {

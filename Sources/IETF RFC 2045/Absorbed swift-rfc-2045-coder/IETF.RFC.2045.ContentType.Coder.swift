@@ -128,7 +128,7 @@
             _ output: Output,
             into buffer: inout Buffer
         ) throws(Failure) {
-            buffer.append(contentsOf: IETF.RFC.`2045`.ContentType.canonical(output))
+            IETF.RFC.`2045`.ContentType.write(output, into: &buffer) { Byte(bitPattern: $0) }
         }
     }
 #endif
