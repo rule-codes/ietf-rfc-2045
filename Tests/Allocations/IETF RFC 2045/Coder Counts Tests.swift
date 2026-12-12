@@ -29,6 +29,15 @@
         }
 
         @Test
+        func `Charset.serialize(_:into:) grows an empty buffer once`() {
+            Self.record("IETF.RFC.`2045`.Charset.serialize(_:into:)", expected: 1) {
+                var buffer: [Byte] = []
+                IETF.RFC.`2045`.Charset.serialize(.utf8, into: &buffer)
+                Benchmark.consume(buffer)
+            }
+        }
+
+        @Test
         func `Parameter.Name.serialize(_:into:) grows an empty buffer once`() {
             Self.record("IETF.RFC.`2045`.Parameter.Name.serialize(_:into:)", expected: 1) {
                 var buffer: [Byte] = []
