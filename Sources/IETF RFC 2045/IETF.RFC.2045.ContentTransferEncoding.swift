@@ -87,12 +87,12 @@ extension IETF.RFC.`2045`.ContentTransferEncoding {
         }
 
         let trimmed = units[trimmedStart..<trimmedEnd]
-        for encoding in Self.all
+        for contentTransferEncoding in Self.all
         where trimmed.elementsEqual(
-            encoding.rawValue.utf8,
+            contentTransferEncoding.rawValue.utf8,
             by: { ASCII.Code($0).lowercased().underlying == $1 }
         ) {
-            self = encoding
+            self = contentTransferEncoding
             return
         }
 
