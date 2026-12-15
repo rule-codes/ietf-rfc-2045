@@ -96,8 +96,8 @@
         }
 
         @Test
-        func `serializes a parameter value that is not a token as a quoted string`() {
-            let contentType = IETF.RFC.`2045`.ContentType.multipartMixed(boundary: "----=_Part 1234")
+        func `serializes a parameter value that is not a token as a quoted string`() throws {
+            let contentType = try IETF.RFC.`2045`.ContentType.multipartMixed(boundary: "----=_Part 1234")
             #expect(contentType.description == #"multipart/mixed; boundary="----=_Part 1234""#)
         }
 

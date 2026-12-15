@@ -25,8 +25,8 @@ struct `IETF.RFC.2045.ContentType Tests` {
     }
 
     @Test
-    func `a multipart content type carries its boundary`() {
-        let contentType = IETF.RFC.`2045`.ContentType.multipartMixed(boundary: "----boundary42")
+    func `a multipart content type carries its boundary`() throws {
+        let contentType = try IETF.RFC.`2045`.ContentType.multipartMixed(boundary: "----boundary42")
         #expect(contentType.isMultipart)
         #expect(contentType.boundary == "----boundary42")
     }
@@ -69,8 +69,8 @@ struct `IETF.RFC.2045.ContentType Tests` {
     }
 
     @Test
-    func `a named attachment content type carries the name parameter`() {
-        let contentType = IETF.RFC.`2045`.ContentType.applicationPDF(name: "invoice.pdf")
+    func `a named attachment content type carries the name parameter`() throws {
+        let contentType = try IETF.RFC.`2045`.ContentType.applicationPDF(name: "invoice.pdf")
         #expect(contentType.parameters[.name] == "invoice.pdf")
     }
 
@@ -189,6 +189,61 @@ struct `IETF.RFC.2045.ContentType Tests` {
     func `a text form outside ASCII is refused`() {
         #expect(throws: IETF.RFC.`2045`.ContentType.Error.nonASCII("téxt/plain")) {
             try IETF.RFC.`2045`.ContentType("téxt/plain")
+        }
+    }
+
+    @Test
+    func `a parameter value with an octet of 0x80 or more is refused`() {
+        let value = "r\u{80}sum\u{FF}.pdf"
+        #expect(value.utf8.contains(0x80))
+        #expect(throws: IETF.RFC.`2045`.ContentType.Error.nonASCII(value)) {
+            try IETF.RFC.`2045`.ContentType(
+                type: "application",
+                subtype: "pdf",
+                parameters: [.name: value]
+            )
+        }
+    }
+
+    @Test
+    func `a named attachment with an octet of 0x80 or more is refused`() {
+        let name = "r\u{80}sum\u{FF}.pdf"
+        #expect(throws: IETF.RFC.`2045`.ContentType.Error.nonASCII(name)) {
+            try IETF.RFC.`2045`.ContentType.applicationPDF(name: name)
+        }
+        #expect(throws: IETF.RFC.`2045`.ContentType.Error.nonASCII(name)) {
+            try IETF.RFC.`2045`.ContentType.applicationOctetStream(name: name)
+        }
+        #expect(throws: IETF.RFC.`2045`.ContentType.Error.nonASCII(name)) {
+            try IETF.RFC.`2045`.ContentType.imageJPEG(name: name)
+        }
+        #expect(throws: IETF.RFC.`2045`.ContentType.Error.nonASCII(name)) {
+            try IETF.RFC.`2045`.ContentType.imagePNG(name: name)
+        }
+        #expect(throws: IETF.RFC.`2045`.ContentType.Error.nonASCII(name)) {
+            try IETF.RFC.`2045`.ContentType.imageGIF(name: name)
+        }
+    }
+
+    @Test
+    func `a boundary with an octet of 0x80 or more is refused`() {
+        let boundary = "\u{FF}\u{80}"
+        #expect(throws: IETF.RFC.`2045`.ContentType.Error.nonASCII(boundary)) {
+            try IETF.RFC.`2045`.ContentType.multipartMixed(boundary: boundary)
+        }
+        #expect(throws: IETF.RFC.`2045`.ContentType.Error.nonASCII(boundary)) {
+            try IETF.RFC.`2045`.ContentType.multipartAlternative(boundary: boundary)
+        }
+    }
+
+    @Test
+    func `the text form with an octet of 0x80 or 0xFF is refused`() {
+        for octet: UInt8 in [0x80, 0xFF] {
+            var bytes = [Byte](utf8: "text/plain; name=a")
+            bytes.append(Byte(bitPattern: octet))
+            #expect(throws: IETF.RFC.`2045`.ContentType.Error.self) {
+                try IETF.RFC.`2045`.ContentType(ascii: bytes)
+            }
         }
     }
 }

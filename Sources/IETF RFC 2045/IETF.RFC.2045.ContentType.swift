@@ -57,6 +57,9 @@ extension IETF.RFC.`2045`.ContentType {
 
         try Self.validate(token: type)
         try Self.validate(token: subtype)
+        for value in parameters.values {
+            try Self.validate(value: value)
+        }
 
         self.init(
             __unchecked: (),
@@ -64,6 +67,12 @@ extension IETF.RFC.`2045`.ContentType {
             subtype: subtype.lowercased(),
             parameters: parameters
         )
+    }
+
+    static func validate(value: String) throws(Error) {
+        guard IETF.RFC.`2045`.Grammar.isASCII(value.utf8) else {
+            throw Error.nonASCII(value)
+        }
     }
 
     private static func validate(token: String) throws(Error) {
@@ -318,8 +327,11 @@ extension IETF.RFC.`2045`.ContentType {
         parameters: [.charset: IETF.RFC.`2045`.Charset.utf8.rawValue]
     )
 
-    public static func multipartAlternative(boundary: String) -> IETF.RFC.`2045`.ContentType {
-        IETF.RFC.`2045`.ContentType(
+    public static func multipartAlternative(
+        boundary: String
+    ) throws(Error) -> IETF.RFC.`2045`.ContentType {
+        try validate(value: boundary)
+        return IETF.RFC.`2045`.ContentType(
             __unchecked: (),
             type: "multipart",
             subtype: "alternative",
@@ -327,8 +339,11 @@ extension IETF.RFC.`2045`.ContentType {
         )
     }
 
-    public static func multipartMixed(boundary: String) -> IETF.RFC.`2045`.ContentType {
-        IETF.RFC.`2045`.ContentType(
+    public static func multipartMixed(
+        boundary: String
+    ) throws(Error) -> IETF.RFC.`2045`.ContentType {
+        try validate(value: boundary)
+        return IETF.RFC.`2045`.ContentType(
             __unchecked: (),
             type: "multipart",
             subtype: "mixed",
@@ -342,8 +357,11 @@ extension IETF.RFC.`2045`.ContentType {
         subtype: "octet-stream"
     )
 
-    public static func applicationOctetStream(name: String? = nil) -> IETF.RFC.`2045`.ContentType {
-        IETF.RFC.`2045`.ContentType(
+    public static func applicationOctetStream(
+        name: String? = nil
+    ) throws(Error) -> IETF.RFC.`2045`.ContentType {
+        if let name { try validate(value: name) }
+        return IETF.RFC.`2045`.ContentType(
             __unchecked: (),
             type: "application",
             subtype: "octet-stream",
@@ -357,8 +375,11 @@ extension IETF.RFC.`2045`.ContentType {
         subtype: "pdf"
     )
 
-    public static func applicationPDF(name: String? = nil) -> IETF.RFC.`2045`.ContentType {
-        IETF.RFC.`2045`.ContentType(
+    public static func applicationPDF(
+        name: String? = nil
+    ) throws(Error) -> IETF.RFC.`2045`.ContentType {
+        if let name { try validate(value: name) }
+        return IETF.RFC.`2045`.ContentType(
             __unchecked: (),
             type: "application",
             subtype: "pdf",
@@ -372,8 +393,11 @@ extension IETF.RFC.`2045`.ContentType {
         subtype: "jpeg"
     )
 
-    public static func imageJPEG(name: String? = nil) -> IETF.RFC.`2045`.ContentType {
-        IETF.RFC.`2045`.ContentType(
+    public static func imageJPEG(
+        name: String? = nil
+    ) throws(Error) -> IETF.RFC.`2045`.ContentType {
+        if let name { try validate(value: name) }
+        return IETF.RFC.`2045`.ContentType(
             __unchecked: (),
             type: "image",
             subtype: "jpeg",
@@ -387,8 +411,11 @@ extension IETF.RFC.`2045`.ContentType {
         subtype: "png"
     )
 
-    public static func imagePNG(name: String? = nil) -> IETF.RFC.`2045`.ContentType {
-        IETF.RFC.`2045`.ContentType(
+    public static func imagePNG(
+        name: String? = nil
+    ) throws(Error) -> IETF.RFC.`2045`.ContentType {
+        if let name { try validate(value: name) }
+        return IETF.RFC.`2045`.ContentType(
             __unchecked: (),
             type: "image",
             subtype: "png",
@@ -402,8 +429,11 @@ extension IETF.RFC.`2045`.ContentType {
         subtype: "gif"
     )
 
-    public static func imageGIF(name: String? = nil) -> IETF.RFC.`2045`.ContentType {
-        IETF.RFC.`2045`.ContentType(
+    public static func imageGIF(
+        name: String? = nil
+    ) throws(Error) -> IETF.RFC.`2045`.ContentType {
+        if let name { try validate(value: name) }
+        return IETF.RFC.`2045`.ContentType(
             __unchecked: (),
             type: "image",
             subtype: "gif",

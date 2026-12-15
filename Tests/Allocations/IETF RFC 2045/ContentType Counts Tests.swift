@@ -7,14 +7,18 @@
         @Test
         func `multipartAlternative keeps its boundary in a dictionary`() {
             Self.record("IETF.RFC.`2045`.ContentType.multipartAlternative(boundary:)", expected: 1) {
-                Benchmark.consume(IETF.RFC.`2045`.ContentType.multipartAlternative(boundary: "a"))
+                do throws(IETF.RFC.`2045`.ContentType.Error) {
+                    Benchmark.consume(try IETF.RFC.`2045`.ContentType.multipartAlternative(boundary: "a"))
+                } catch {}
             }
         }
 
         @Test
         func `multipartMixed keeps its boundary in a dictionary`() {
             Self.record("IETF.RFC.`2045`.ContentType.multipartMixed(boundary:)", expected: 1) {
-                Benchmark.consume(IETF.RFC.`2045`.ContentType.multipartMixed(boundary: "a"))
+                do throws(IETF.RFC.`2045`.ContentType.Error) {
+                    Benchmark.consume(try IETF.RFC.`2045`.ContentType.multipartMixed(boundary: "a"))
+                } catch {}
             }
         }
     }
