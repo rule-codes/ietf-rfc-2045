@@ -106,9 +106,9 @@
         public var rawValue: String {
             var result = ""
             result.reserveCapacity(IETF.RFC.`2045`.ContentType.capacity(of: self))
-            result += type
+            result += type.description
             result += "/"
-            result += subtype
+            result += subtype.description
             IETF.RFC.`2045`.ContentType.forEachParameter(of: self) { name, value in
                 result += "; "
                 result += name.description
