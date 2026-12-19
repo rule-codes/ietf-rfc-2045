@@ -8,8 +8,8 @@ struct `IETF.RFC.2045.ContentType Tests` {
     @Test
     func `a content type is built from a type and a subtype`() throws {
         let contentType = try IETF.RFC.`2045`.ContentType(type: "text", subtype: "plain")
-        #expect(contentType.type == "text")
-        #expect(contentType.subtype == "plain")
+        #expect(contentType.type.description == "text")
+        #expect(contentType.subtype.description == "plain")
         #expect(contentType.parameters.isEmpty)
     }
 
@@ -34,8 +34,8 @@ struct `IETF.RFC.2045.ContentType Tests` {
     @Test
     func `type and subtype are normalised to lower case`() throws {
         let contentType = try IETF.RFC.`2045`.ContentType(type: "TEXT", subtype: "HTML")
-        #expect(contentType.type == "text")
-        #expect(contentType.subtype == "html")
+        #expect(contentType.type.description == "text")
+        #expect(contentType.subtype.description == "html")
         #expect(contentType == IETF.RFC.`2045`.ContentType.textHTML)
     }
 
@@ -56,14 +56,14 @@ struct `IETF.RFC.2045.ContentType Tests` {
 
     @Test
     func `the standard content types spell their registered media types`() {
-        #expect(IETF.RFC.`2045`.ContentType.textPlain.subtype == "plain")
-        #expect(IETF.RFC.`2045`.ContentType.textHTML.subtype == "html")
-        #expect(IETF.RFC.`2045`.ContentType.applicationJSON.type == "application")
-        #expect(IETF.RFC.`2045`.ContentType.applicationJSON.subtype == "json")
-        #expect(IETF.RFC.`2045`.ContentType.applicationOctetStream.subtype == "octet-stream")
-        #expect(IETF.RFC.`2045`.ContentType.imageSVG.subtype == "svg+xml")
+        #expect(IETF.RFC.`2045`.ContentType.textPlain.subtype.description == "plain")
+        #expect(IETF.RFC.`2045`.ContentType.textHTML.subtype.description == "html")
+        #expect(IETF.RFC.`2045`.ContentType.applicationJSON.type.description == "application")
+        #expect(IETF.RFC.`2045`.ContentType.applicationJSON.subtype.description == "json")
+        #expect(IETF.RFC.`2045`.ContentType.applicationOctetStream.subtype.description == "octet-stream")
+        #expect(IETF.RFC.`2045`.ContentType.imageSVG.subtype.description == "svg+xml")
         #expect(
-            IETF.RFC.`2045`.ContentType.applicationXWWWFormURLEncoded.subtype
+            IETF.RFC.`2045`.ContentType.applicationXWWWFormURLEncoded.subtype.description
                 == "x-www-form-urlencoded"
         )
     }
@@ -105,8 +105,8 @@ struct `IETF.RFC.2045.ContentType Tests` {
     @Test
     func `a content type reads from its text form`() throws {
         let contentType = try IETF.RFC.`2045`.ContentType("text/html; charset=UTF-8")
-        #expect(contentType.type == "text")
-        #expect(contentType.subtype == "html")
+        #expect(contentType.type.description == "text")
+        #expect(contentType.subtype.description == "html")
         #expect(contentType.charset == IETF.RFC.`2045`.Charset.utf8)
         #expect(contentType == IETF.RFC.`2045`.ContentType.textHTMLUTF8)
     }
@@ -119,8 +119,8 @@ struct `IETF.RFC.2045.ContentType Tests` {
 
     @Test
     func `the text form is case-insensitive in type and subtype and ignores surrounding whitespace`() throws {
-        #expect(try IETF.RFC.`2045`.ContentType("TEXT/PLAIN").type == "text")
-        #expect(try IETF.RFC.`2045`.ContentType("  text / plain  ").subtype == "plain")
+        #expect(try IETF.RFC.`2045`.ContentType("TEXT/PLAIN").type.description == "text")
+        #expect(try IETF.RFC.`2045`.ContentType("  text / plain  ").subtype.description == "plain")
     }
 
     @Test
@@ -244,6 +244,18 @@ struct `IETF.RFC.2045.ContentType Tests` {
             #expect(throws: IETF.RFC.`2045`.ContentType.Error.self) {
                 try IETF.RFC.`2045`.ContentType(ascii: bytes)
             }
+        }
+    }
+
+    @Test func `A media type with parameters becomes a content type that holds its essence and its parameters`() throws {
+        let contentType = try IETF.RFC.`2045`.ContentType(try IETF.RFC.`6838`.MediaType("text/plain; charset=utf-8"))
+        #expect(contentType.mediaType == IETF.RFC.`2045`.ContentType.textPlain.mediaType)
+        #expect(contentType.parameters[.charset] == "utf-8")
+    }
+
+    @Test func `A type that is no RFC 6838 name is refused`() {
+        #expect(throws: IETF.RFC.`2045`.ContentType.Error.invalidName("-x", .invalidFirst(UInt8(ascii: "-")))) {
+            try IETF.RFC.`2045`.ContentType(type: "-x", subtype: "plain")
         }
     }
 }

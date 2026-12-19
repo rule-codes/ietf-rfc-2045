@@ -30,8 +30,8 @@ extension IETF.RFC.`2045`.ContentType: Encodable, Decodable {
 
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(type, forKey: .type)
-        try container.encode(subtype, forKey: .subtype)
+        try container.encode(type.description, forKey: .type)
+        try container.encode(subtype.description, forKey: .subtype)
 
         var parameters: [String: String] = [:]
         parameters.reserveCapacity(self.parameters.count)

@@ -1,72 +1,71 @@
 public import ASCII
 public import Byte
+public import IANA_Media_Types
 
 extension IETF.RFC.`2045` {
 
-    public struct ContentType: Sendable {
+    public struct ContentType: Sendable, Hashable {
 
-        public let type: String
-
-        public let subtype: String
+        public let mediaType: IETF.RFC.`6838`.MediaType
 
         public let parameters: [IETF.RFC.`2045`.Parameter.Name: String]
 
         public init(
             __unchecked: Void,
-            type: String,
-            subtype: String,
+            mediaType: IETF.RFC.`6838`.MediaType,
             parameters: [IETF.RFC.`2045`.Parameter.Name: String] = [:]
         ) {
-            self.type = type
-            self.subtype = subtype
+            self.mediaType = mediaType
             self.parameters = parameters
         }
-    }
-}
-
-extension IETF.RFC.`2045`.ContentType: Hashable {
-
-    public func hash(into hasher: inout Hasher) {
-        hasher.combine(type.lowercased())
-        hasher.combine(subtype.lowercased())
-        hasher.combine(parameters)
-    }
-
-    public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.type.lowercased() == rhs.type.lowercased()
-            && lhs.subtype.lowercased() == rhs.subtype.lowercased()
-            && lhs.parameters == rhs.parameters
     }
 }
 
 extension IETF.RFC.`2045`.ContentType {
 
     public init(
+        _ mediaType: IETF.RFC.`6838`.MediaType,
+        parameters: [IETF.RFC.`2045`.Parameter.Name: String] = [:]
+    ) throws(Error) {
+        var named = parameters
+        for parameter in mediaType.parameters {
+            let name: IETF.RFC.`2045`.Parameter.Name
+            do throws(IETF.RFC.`2045`.Parameter.Name.Error) {
+                name = try IETF.RFC.`2045`.Parameter.Name(parameter.name.description)
+            } catch {
+                throw .invalidParameter(parameter.name.description, reason: error.description)
+            }
+            guard named.updateValue(parameter.value, forKey: name) == nil else {
+                throw .invalidParameter(parameter.name.description, reason: "parameter name is repeated")
+            }
+        }
+        for value in named.values {
+            try Self.validate(value: value)
+        }
+        self.init(
+            __unchecked: (),
+            mediaType: IETF.RFC.`6838`.MediaType(type: mediaType.type, subtype: mediaType.subtype),
+            parameters: named
+        )
+    }
+
+    public init(
         type: String,
         subtype: String,
         parameters: [IETF.RFC.`2045`.Parameter.Name: String] = [:]
     ) throws(Error) {
-
-        guard !type.isEmpty else {
-            throw Error.emptyType(type)
-        }
-
-        guard !subtype.isEmpty else {
-            throw Error.emptySubtype(subtype)
-        }
-
-        try Self.validate(token: type)
-        try Self.validate(token: subtype)
-        for value in parameters.values {
-            try Self.validate(value: value)
-        }
-
-        self.init(
-            __unchecked: (),
-            type: type.lowercased(),
-            subtype: subtype.lowercased(),
+        try self.init(
+            IETF.RFC.`6838`.MediaType(type: try Self.name(type), subtype: try Self.name(subtype, isSubtype: true)),
             parameters: parameters
         )
+    }
+
+    public var type: IETF.RFC.`6838`.MediaType.Name {
+        mediaType.type
+    }
+
+    public var subtype: IETF.RFC.`6838`.MediaType.Name {
+        mediaType.subtype
     }
 
     static func validate(value: String) throws(Error) {
@@ -75,31 +74,17 @@ extension IETF.RFC.`2045`.ContentType {
         }
     }
 
-    private static func validate(token: String) throws(Error) {
-
-        guard IETF.RFC.`2045`.Grammar.isASCII(token.utf8) else {
-            throw Error.nonASCII(token)
+    private static func name(_ text: String, isSubtype: Bool = false) throws(Error) -> IETF.RFC.`6838`.MediaType.Name {
+        guard !text.isEmpty else {
+            throw isSubtype ? Error.emptySubtype(text) : Error.emptyType(text)
         }
-
-        for unit in token.utf8 {
-
-            let code = ASCII.Code(unit)
-
-            guard code.isVisible else {
-                throw Error.invalidCharacter(
-                    token,
-                    byte: code,
-                    reason: "Type and subtype must not contain control characters or space"
-                )
-            }
-
-            guard !IETF.RFC.`2045`.Grammar.tspecials.contains(code) else {
-                throw Error.invalidCharacter(
-                    token,
-                    byte: code,
-                    reason: "Type and subtype must not contain tspecials: ()<>@,;:\\\"/[]?="
-                )
-            }
+        guard IETF.RFC.`2045`.Grammar.isASCII(text.utf8) else {
+            throw Error.nonASCII(text)
+        }
+        do throws(IETF.RFC.`6838`.MediaType.Name.Error) {
+            return try IETF.RFC.`6838`.MediaType.Name(text)
+        } catch {
+            throw Error.invalidName(text, error)
         }
     }
 }
@@ -291,11 +276,11 @@ extension IETF.RFC.`2045`.ContentType {
     }
 
     public var isMultipart: Bool {
-        type.lowercased() == "multipart"
+        mediaType.type == .multipart
     }
 
     public var isText: Bool {
-        type.lowercased() == "text"
+        mediaType.type == .text
     }
 }
 
@@ -303,27 +288,23 @@ extension IETF.RFC.`2045`.ContentType {
 
     public static let textPlain = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "text",
-        subtype: "plain"
+        mediaType: .plain
     )
 
     public static let textPlainUTF8 = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "text",
-        subtype: "plain",
+        mediaType: .plain,
         parameters: [.charset: IETF.RFC.`2045`.Charset.utf8.rawValue]
     )
 
     public static let textHTML = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "text",
-        subtype: "html"
+        mediaType: .html
     )
 
     public static let textHTMLUTF8 = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "text",
-        subtype: "html",
+        mediaType: .html,
         parameters: [.charset: IETF.RFC.`2045`.Charset.utf8.rawValue]
     )
 
@@ -333,8 +314,7 @@ extension IETF.RFC.`2045`.ContentType {
         try validate(value: boundary)
         return IETF.RFC.`2045`.ContentType(
             __unchecked: (),
-            type: "multipart",
-            subtype: "alternative",
+            mediaType: .multipartAlternative,
             parameters: [.boundary: boundary]
         )
     }
@@ -345,16 +325,14 @@ extension IETF.RFC.`2045`.ContentType {
         try validate(value: boundary)
         return IETF.RFC.`2045`.ContentType(
             __unchecked: (),
-            type: "multipart",
-            subtype: "mixed",
+            mediaType: .multipartMixed,
             parameters: [.boundary: boundary]
         )
     }
 
     public static let applicationOctetStream = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "application",
-        subtype: "octet-stream"
+        mediaType: .octetStream
     )
 
     public static func applicationOctetStream(
@@ -363,16 +341,14 @@ extension IETF.RFC.`2045`.ContentType {
         if let name { try validate(value: name) }
         return IETF.RFC.`2045`.ContentType(
             __unchecked: (),
-            type: "application",
-            subtype: "octet-stream",
+            mediaType: .octetStream,
             parameters: name.map { [.name: $0] } ?? [:]
         )
     }
 
     public static let applicationPDF = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "application",
-        subtype: "pdf"
+        mediaType: .pdf
     )
 
     public static func applicationPDF(
@@ -381,16 +357,14 @@ extension IETF.RFC.`2045`.ContentType {
         if let name { try validate(value: name) }
         return IETF.RFC.`2045`.ContentType(
             __unchecked: (),
-            type: "application",
-            subtype: "pdf",
+            mediaType: .pdf,
             parameters: name.map { [.name: $0] } ?? [:]
         )
     }
 
     public static let imageJPEG = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "image",
-        subtype: "jpeg"
+        mediaType: .jpeg
     )
 
     public static func imageJPEG(
@@ -399,16 +373,14 @@ extension IETF.RFC.`2045`.ContentType {
         if let name { try validate(value: name) }
         return IETF.RFC.`2045`.ContentType(
             __unchecked: (),
-            type: "image",
-            subtype: "jpeg",
+            mediaType: .jpeg,
             parameters: name.map { [.name: $0] } ?? [:]
         )
     }
 
     public static let imagePNG = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "image",
-        subtype: "png"
+        mediaType: .png
     )
 
     public static func imagePNG(
@@ -417,16 +389,14 @@ extension IETF.RFC.`2045`.ContentType {
         if let name { try validate(value: name) }
         return IETF.RFC.`2045`.ContentType(
             __unchecked: (),
-            type: "image",
-            subtype: "png",
+            mediaType: .png,
             parameters: name.map { [.name: $0] } ?? [:]
         )
     }
 
     public static let imageGIF = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "image",
-        subtype: "gif"
+        mediaType: .gif
     )
 
     public static func imageGIF(
@@ -435,8 +405,7 @@ extension IETF.RFC.`2045`.ContentType {
         if let name { try validate(value: name) }
         return IETF.RFC.`2045`.ContentType(
             __unchecked: (),
-            type: "image",
-            subtype: "gif",
+            mediaType: .gif,
             parameters: name.map { [.name: $0] } ?? [:]
         )
     }
@@ -446,109 +415,91 @@ extension IETF.RFC.`2045`.ContentType {
 
     public static let videoMP4 = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "video",
-        subtype: "mp4"
+        mediaType: .mp4
     )
 
     public static let videoWebM = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "video",
-        subtype: "webm"
+        mediaType: .webm
     )
 
     public static let videoOgg = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "video",
-        subtype: "ogg"
+        mediaType: .oggVideo
     )
 
     public static let audioMPEG = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "audio",
-        subtype: "mpeg"
+        mediaType: .mp3
     )
 
     public static let audioOgg = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "audio",
-        subtype: "ogg"
+        mediaType: .oggAudio
     )
 
     public static let audioWav = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "audio",
-        subtype: "wav"
+        mediaType: .wav
     )
 
     public static let audioWebM = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "audio",
-        subtype: "webm"
+        mediaType: .webmAudio
     )
 
     public static let imageWEBP = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "image",
-        subtype: "webp"
+        mediaType: .webp
     )
 
     public static let imageAVIF = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "image",
-        subtype: "avif"
+        mediaType: .avif
     )
 
     public static let imageSVG = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "image",
-        subtype: "svg+xml"
+        mediaType: .svg
     )
 
     public static let imageXIcon = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "image",
-        subtype: "x-icon"
+        mediaType: .ico
     )
 
     public static let textCSS = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "text",
-        subtype: "css"
+        mediaType: .css
     )
 
     public static let textJavaScript = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "text",
-        subtype: "javascript"
+        mediaType: .javascript
     )
 
     public static let applicationJSON = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "application",
-        subtype: "json"
+        mediaType: .json
     )
 
     public static let applicationManifestJSON = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "application",
-        subtype: "manifest+json"
+        mediaType: .webManifest
     )
 
     public static let applicationRSSXML = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "application",
-        subtype: "rss+xml"
+        mediaType: .rss
     )
 
     public static let applicationAtomXML = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "application",
-        subtype: "atom+xml"
+        mediaType: .atom
     )
 
     public static let applicationXWWWFormURLEncoded = IETF.RFC.`2045`.ContentType(
         __unchecked: (),
-        type: "application",
-        subtype: "x-www-form-urlencoded"
+        mediaType: .formUrlEncoded
     )
 }

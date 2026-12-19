@@ -1,4 +1,4 @@
-public import ASCII
+public import IETF_RFC_6838
 
 extension IETF.RFC.`2045`.ContentType {
 
@@ -12,7 +12,7 @@ extension IETF.RFC.`2045`.ContentType {
 
         case emptySubtype(String)
 
-        case invalidCharacter(String, byte: ASCII.Code, reason: String)
+        case invalidName(String, IETF.RFC.`6838`.MediaType.Name.Error)
 
         case invalidParameter(String, reason: String)
 
@@ -35,9 +35,8 @@ extension IETF.RFC.`2045`.ContentType.Error: CustomStringConvertible {
         case .emptySubtype(let value):
             return "Subtype component is empty in '\(value)'"
 
-        case .invalidCharacter(let value, let byte, let reason):
-            return
-                "Invalid byte 0x\(String(byte.underlying, radix: 16).uppercased()) in '\(value)': \(reason)"
+        case .invalidName(let value, let error):
+            return "Invalid type or subtype '\(value)': \(error)"
 
         case .invalidParameter(let value, let reason):
             return "Invalid parameter in '\(value)': \(reason)"

@@ -26,6 +26,8 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-6838", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iana-media-types", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/ascii",
             branch: "main",
@@ -69,6 +71,8 @@ let package = Package(
             name: "IETF RFC 2045",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
+                .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
+                .product(name: "IANA Media Types", package: "iana-media-types"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),

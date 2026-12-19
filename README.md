@@ -4,13 +4,13 @@ Use this package when you need to read, build or write the MIME header values of
 
 ## Laws
 
-- Type and subtype are stored lowercase, so `TEXT/HTML` and `text/html` give equal values.
+- A content type holds its type and subtype as an RFC 6838 media type (`mediaType`), stored lowercase, so `TEXT/HTML` and `text/html` give equal values. Its parameters are held apart, keyed by RFC 2045 parameter name.
 - Parameter names keep the spelling they were given but compare, hash and sort case-insensitively, so `BOUNDARY=abc` is found under `IETF.RFC.`2045`.Parameter.Name.boundary`.
 - Parameter values are kept and compared exactly as given. `text/plain; charset=utf-8` is therefore not equal to `IETF.RFC.`2045`.ContentType.textPlainUTF8`, whose value is `UTF-8`.
 - A charset name is stored uppercase and compares case-insensitively, so `utf-8` reads back as `UTF-8`.
 - `IETF.RFC.`2045`.ContentType.charset` is nil both when there is no charset parameter and when its value is not a valid charset name.
 - `IETF.RFC.`2045`.ContentType.init(_:)` trims whitespace around the type, subtype, parameter names and values. A parameter value is a token or a quoted string. Quoted pairs are unescaped, and a semicolon inside quotes does not end the parameter. Empty segments, such as a trailing semicolon, are skipped. A parameter without an equals sign, or with an empty unquoted value, is refused.
-- `IETF.RFC.`2045`.ContentType.init(type:subtype:parameters:)` validates the type and subtype as tokens but accepts any parameter value.
+- `IETF.RFC.`2045`.ContentType.init(type:subtype:parameters:)` validates the type and subtype as RFC 6838 names and each parameter value as ASCII. `init(_:parameters:)` takes an RFC 6838 media type and moves its parameters into the content type's own.
 - A transfer encoding name is read case-insensitively, ignoring surrounding spaces and tabs. Only `7bit`, `8bit`, `binary`, `quoted-printable` and `base64` are accepted.
 - `IETF.RFC.`2045`.ContentTransferEncoding.isEncoded` and `IETF.RFC.`2045`.ContentTransferEncoding.isBinarySafe` are both true for `base64` and `quoted-printable` only. `binary` is not binary safe, because it does not survive a seven-bit transport.
 - `IETF.RFC.`2045`.ContentType.rawValue` writes `type/subtype`, then each parameter as `; name=value` in case-insensitive name order. A value that is empty or not a token is quoted, with quotation marks and backslashes escaped. Reading that text back gives an equal value.

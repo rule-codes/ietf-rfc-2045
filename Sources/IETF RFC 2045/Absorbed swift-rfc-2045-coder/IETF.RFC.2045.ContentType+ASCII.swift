@@ -39,9 +39,9 @@
         ) {
             buffer.reserveCapacity(buffer.count + capacity(of: value))
 
-            for unit in value.type.utf8 { buffer.append(element(unit)) }
+            for unit in value.type.description.utf8 { buffer.append(element(unit)) }
             buffer.append(element(ASCII.Code.solidus.underlying))
-            for unit in value.subtype.utf8 { buffer.append(element(unit)) }
+            for unit in value.subtype.description.utf8 { buffer.append(element(unit)) }
 
             forEachParameter(of: value) { name, parameterValue in
                 write(name: name, value: parameterValue, into: &buffer, element)
@@ -50,7 +50,7 @@
 
         @usableFromInline
         static func capacity(of value: IETF.RFC.`2045`.ContentType) -> Int {
-            var capacity = value.type.utf8.count + 1 + value.subtype.utf8.count
+            var capacity = value.type.description.utf8.count + 1 + value.subtype.description.utf8.count
             for (name, parameterValue) in value.parameters {
                 capacity += 3 + name.description.utf8.count + 2 + 2 * parameterValue.utf8.count
             }
