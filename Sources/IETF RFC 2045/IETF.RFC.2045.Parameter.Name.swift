@@ -121,4 +121,10 @@ extension IETF.RFC.`2045`.Parameter.Name {
     public static let boundary = Self(__unchecked: (), rawValue: "boundary")
 
     public static let name = Self(__unchecked: (), rawValue: "name")
+
+    public static let type = Self(__unchecked: (), rawValue: "type")
+
+    public static let start = Self(__unchecked: (), rawValue: "start")
+
+    public static let startInfo = Self(__unchecked: (), rawValue: "start-info")
 }
