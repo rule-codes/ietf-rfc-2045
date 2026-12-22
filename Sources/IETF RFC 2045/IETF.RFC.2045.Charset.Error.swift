@@ -2,7 +2,7 @@ public import ASCII
 
 extension IETF.RFC.`2045`.Charset {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case empty
 
@@ -28,3 +28,5 @@ extension IETF.RFC.`2045`.Charset.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`2045`.Charset.Error: Swift.Hashable {}

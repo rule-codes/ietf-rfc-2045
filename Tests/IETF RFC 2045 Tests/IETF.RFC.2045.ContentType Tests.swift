@@ -269,4 +269,16 @@ struct `IETF.RFC.2045.ContentType Tests` {
         #expect(type.parameters[.charset] == "utf-8")
         #expect(type.parameters[.name] == nil)
     }
+
+    @Test(arguments: [String?.none, "file"])
+    func `an attachment content type carries a name only when one is given`(name: String?) throws {
+        let contentTypes = [
+            try IETF.RFC.`2045`.ContentType.applicationOctetStream(name: name),
+            try IETF.RFC.`2045`.ContentType.applicationPDF(name: name),
+            try IETF.RFC.`2045`.ContentType.imageJPEG(name: name),
+            try IETF.RFC.`2045`.ContentType.imagePNG(name: name),
+            try IETF.RFC.`2045`.ContentType.imageGIF(name: name),
+        ]
+        #expect(contentTypes.allSatisfy { $0.parameters[.name] == name })
+    }
 }

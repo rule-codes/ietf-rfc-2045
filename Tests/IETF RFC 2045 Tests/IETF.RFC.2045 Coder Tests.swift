@@ -145,6 +145,24 @@
             #expect(String(decoding: buffer.lazy.map(\.underlying), as: UTF8.self) == "image/svg+xml")
         }
 
+        @Test(.timeLimit(.minutes(1)))
+        func `every value writes itself into a byte buffer`() throws {
+            let quoted = try IETF.RFC.`2045`.ContentType(
+                type: "text",
+                subtype: "plain",
+                parameters: [.name: #"a "b" \c"#]
+            )
+            func text(_ write: (inout [Byte]) -> Void) -> String {
+                var buffer: [Byte] = []
+                write(&buffer)
+                return String(decoding: buffer.lazy.map(\.bitPattern), as: UTF8.self)
+            }
+            #expect(text { IETF.RFC.`2045`.ContentType.serialize(quoted, into: &$0) } == quoted.rawValue)
+            #expect(text { IETF.RFC.`2045`.Charset.serialize(.utf8, into: &$0) } == "UTF-8")
+            #expect(text { IETF.RFC.`2045`.Parameter.Name.serialize(.boundary, into: &$0) } == "boundary")
+            #expect(text { IETF.RFC.`2045`.ContentTransferEncoding.serialize(.base64, into: &$0) } == "base64")
+        }
+
         @Test
         func `the Content-Type field name serializes to bytes`() {
             #expect([Byte](IETF.RFC.`2045`.ContentType.self) == [Byte](utf8: "Content-Type"))

@@ -1,6 +1,6 @@
 extension IETF.RFC.`2045` {
 
-    @frozen public struct MIMEVersion: Sendable {
+    @frozen public struct MIMEVersion {
 
         public let major: UInt
 

@@ -78,4 +78,24 @@ struct `IETF.RFC.2045.Charset Tests` {
     func `an invalid charset identifier has no raw representation`() {
         #expect(IETF.RFC.`2045`.Charset(rawValue: "") == nil)
     }
+
+    @Test
+    func `charsets read from text in another case are one member of a set`() throws {
+        #expect(Set([try IETF.RFC.`2045`.Charset("utf-8"), .utf8]).count == 1)
+    }
+
+    @Test
+    func `a missing charset equals no identifier, and a present one matches in any case`() {
+        let missing: IETF.RFC.`2045`.Charset? = nil
+        let present: IETF.RFC.`2045`.Charset? = .utf8
+        #expect(!(missing == "utf-8"))
+        #expect(present == "utf-8")
+    }
+
+    @Test
+    func `a charset read from bytes that are no token is refused with its text`() {
+        #expect(throws: IETF.RFC.`2045`.Charset.Error.nonASCII("utf-8é")) {
+            try IETF.RFC.`2045`.Charset(ascii: [Byte](utf8: "utf-8é"))
+        }
+    }
 }

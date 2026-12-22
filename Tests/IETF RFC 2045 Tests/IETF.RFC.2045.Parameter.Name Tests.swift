@@ -77,4 +77,10 @@ struct `IETF.RFC.2045.Parameter.Name Tests` {
         #expect(attributes.map(\.name) == ["filename", "size"])
         #expect(attributes.map(\.value) == ["a;\"café.txt", "1"])
     }
+
+    @Test
+    func `a parameter name has a raw representation only when it is a token`() {
+        #expect(IETF.RFC.`2045`.Parameter.Name(rawValue: "Charset") == .charset)
+        #expect(IETF.RFC.`2045`.Parameter.Name(rawValue: "a b") == nil)
+    }
 }

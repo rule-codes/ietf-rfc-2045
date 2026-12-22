@@ -49,4 +49,14 @@ struct `IETF.RFC.2045+Codable Tests` {
             try JSONDecoder().decode(IETF.RFC.`2045`.ContentType.self, from: encoded) == contentType
         )
     }
+
+    @Test
+    func `a content type without parameters decodes with none`() throws {
+        let decoded = try JSONDecoder().decode(
+            IETF.RFC.`2045`.ContentType.self,
+            from: Data(#"{"type":"text","subtype":"plain"}"#.utf8)
+        )
+        #expect(decoded == .textPlain)
+        #expect(decoded.parameters.isEmpty)
+    }
 }

@@ -1,6 +1,6 @@
 extension IETF.RFC.`2045`.MIMEVersion {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case empty
 
@@ -29,3 +29,5 @@ extension IETF.RFC.`2045`.MIMEVersion.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`2045`.MIMEVersion.Error: Swift.Hashable {}

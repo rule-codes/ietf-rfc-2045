@@ -125,7 +125,7 @@ extension IETF.RFC.`2045`.ContentType {
             mediaTypeCodes = codes[..<firstSemicolon]
             parameterCodes = codes[(firstSemicolon + 1)...]
         } else {
-            mediaTypeCodes = codes[...]
+            mediaTypeCodes = ArraySlice(codes)
             parameterCodes = nil
         }
 
