@@ -69,4 +69,10 @@ struct `IETF.RFC.2045.Parameter.Name Tests` {
             try IETF.RFC.`2045`.Parameter.Name("charsét")
         }
     }
+
+    @Test
+    func `a parameter name has a raw representation only when it is a token`() {
+        #expect(IETF.RFC.`2045`.Parameter.Name(rawValue: "Charset") == .charset)
+        #expect(IETF.RFC.`2045`.Parameter.Name(rawValue: "a b") == nil)
+    }
 }

@@ -1,6 +1,6 @@
 extension IETF.RFC.`2045`.ContentTransferEncoding {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case empty
 
@@ -25,3 +25,5 @@ extension IETF.RFC.`2045`.ContentTransferEncoding.Error: CustomStringConvertible
         }
     }
 }
+
+extension IETF.RFC.`2045`.ContentTransferEncoding.Error: Swift.Hashable {}

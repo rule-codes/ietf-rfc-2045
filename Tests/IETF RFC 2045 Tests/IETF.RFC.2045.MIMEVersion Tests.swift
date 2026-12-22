@@ -63,4 +63,15 @@ struct `IETF.RFC.2045.MIMEVersion Tests` {
         #expect(header.name == .mimeVersion)
         #expect(header.value.rawValue == "1.0")
     }
+
+    @Test
+    func `versions that differ only in comment are one member of a set`() throws {
+        let commented = try IETF.RFC.`2045`.MIMEVersion("1.0 (produced by MetaSend)")
+        #expect(Set([commented, .current]).count == 1)
+    }
+
+    @Test
+    func `a comment may hold a tab`() throws {
+        #expect(try IETF.RFC.`2045`.MIMEVersion("1.0 (a\tb)").comment == "a\tb")
+    }
 }

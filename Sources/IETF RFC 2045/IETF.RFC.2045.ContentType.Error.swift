@@ -2,7 +2,7 @@ public import IETF_RFC_6838
 
 extension IETF.RFC.`2045`.ContentType {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case empty
 
@@ -46,3 +46,5 @@ extension IETF.RFC.`2045`.ContentType.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`2045`.ContentType.Error: Swift.Hashable {}
