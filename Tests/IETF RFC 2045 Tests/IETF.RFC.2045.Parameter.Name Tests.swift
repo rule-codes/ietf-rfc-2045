@@ -69,4 +69,12 @@ struct `IETF.RFC.2045.Parameter.Name Tests` {
             try IETF.RFC.`2045`.Parameter.Name("charsét")
         }
     }
+
+    @Test
+    func `quoted values are unescaped and raw UTF-8 is kept`() {
+        let attributes = IETF.RFC.`2045`.Parameter.attributes([Byte](utf8: "attachment; filename=\"a;\\\"café.txt\"; size=1"))
+
+        #expect(attributes.map(\.name) == ["filename", "size"])
+        #expect(attributes.map(\.value) == ["a;\"café.txt", "1"])
+    }
 }

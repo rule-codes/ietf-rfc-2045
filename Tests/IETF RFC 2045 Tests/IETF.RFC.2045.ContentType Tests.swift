@@ -258,4 +258,15 @@ struct `IETF.RFC.2045.ContentType Tests` {
             try IETF.RFC.`2045`.ContentType(type: "-x", subtype: "plain")
         }
     }
+
+    @Test
+    func `a recovered content type keeps its type and the parameters that are sound`() throws {
+        let type = try IETF.RFC.`2045`.ContentType(
+            recovering: [Byte](utf8: "application/pdf; name=\"café.pdf\"; foo*=bar; charset=utf-8")
+        )
+
+        #expect(type.subtype.description == "pdf")
+        #expect(type.parameters[.charset] == "utf-8")
+        #expect(type.parameters[.name] == nil)
+    }
 }
