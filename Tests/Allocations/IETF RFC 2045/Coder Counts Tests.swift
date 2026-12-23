@@ -12,6 +12,7 @@
         static let encoding = IETF.RFC.`2045`.ContentTransferEncoding.base64
         static let charsetBytes: [Byte] = "utf-8".utf8.map(Byte.init(bitPattern:))
         static let encodingBytes: [Byte] = "base64".utf8.map(Byte.init(bitPattern:))
+        static let encodedBytes: [Byte] = "TWFu".utf8.map(Byte.init(bitPattern:))
         static let typeBytes: [Byte] = "text/plain".utf8.map(Byte.init(bitPattern:))
 
         @Test
@@ -178,6 +179,21 @@
         func `ContentType.init(rawValue:) parses over the code array it builds`() {
             Self.record("IETF.RFC.`2045`.ContentType.init(rawValue:)", expected: 1) {
                 Benchmark.consume(IETF.RFC.`2045`.ContentType(rawValue: "text/plain"))
+            }
+        }
+
+        @Test
+        func `Base64.encode(_:) fills the one array it returns`() {
+            Self.record("IETF.RFC.`2045`.Base64.encode(_:)", expected: 1) {
+                Benchmark.consume(IETF.RFC.`2045`.Base64.encode(Self.typeBytes))
+            }
+        }
+
+        @Test
+        func `Base64.decode(_:) reads over the code array it builds`() {
+            // CEILING: the codes are one array and the result is the other.
+            Self.record("IETF.RFC.`2045`.Base64.decode(_:)", expected: 2) {
+                Benchmark.consume(IETF.RFC.`2045`.Base64.decode(Self.encodedBytes))
             }
         }
     }

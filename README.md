@@ -34,6 +34,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### IETF_RFC_2045
 
 - `IETF.RFC.2045` (enum)
+- `IETF.RFC.2045.Base64` (enum)
 - `IETF.RFC.2045.Charset` (struct)
 - `IETF.RFC.2045.Charset.Coder` (struct)
 - `IETF.RFC.2045.Charset.Coder.Failure` (typealias)
