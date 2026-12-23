@@ -9,7 +9,7 @@ extension IETF.RFC.`2045`.Parameter {
             var text = trimmed(segment[(equals + 1)...])
             guard !name.isEmpty, !text.isEmpty else { return nil }
             if text.count >= 2, text.first == 0x22, text.last == 0x22 {
-                text = unquoted(text.dropFirst().dropLast())[...]
+                text = ArraySlice(unquoted(text.dropFirst().dropLast()))
             }
             return (String(decoding: name, as: UTF8.self), String(decoding: text, as: UTF8.self))
         }
