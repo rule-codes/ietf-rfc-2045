@@ -92,7 +92,8 @@ extension IETF.RFC.`2045`.ContentType {
 extension IETF.RFC.`2045`.ContentType {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
+        let text = String(string)
+        try self.init(ascii: text.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     @inlinable
@@ -101,6 +102,11 @@ extension IETF.RFC.`2045`.ContentType {
 
         guard !bytes.isEmpty else {
             throw Error.empty
+        }
+
+        let mediaType = bytes.prefix { $0.bitPattern != 0x3B }
+        if !mediaType.contains(where: { $0.bitPattern == 0x2F }), bytes.allSatisfy({ $0.bitPattern < 0x80 }) {
+            throw Error.missingSeparator(IETF.RFC.`2045`.Grammar.text(bytes))
         }
 
         let codes: [ASCII.Code]
