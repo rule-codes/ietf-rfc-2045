@@ -3,6 +3,7 @@
     public import Byte
     public import Coder
     public import Cursor
+    import IETF_RFC_5322
     import Parser
     import Serializer
 
@@ -27,7 +28,7 @@
 
             Scan.skipWhitespace(&input)
 
-            let typeBytes = Scan.run(&input, while: IETF.RFC.`2045`.Grammar.isTokenCharacter)
+            let typeBytes = IETF.RFC.`5322`.Scan.run(&input, while: IETF.RFC.`2045`.Grammar.isTokenCharacter)
 
             guard !typeBytes.isEmpty else {
                 input.seek(to: start)
@@ -39,7 +40,7 @@
                 throw .missingSeparator(String(decoding: typeBytes, as: UTF8.self))
             }
 
-            let subtypeBytes = Scan.run(&input, while: IETF.RFC.`2045`.Grammar.isTokenCharacter)
+            let subtypeBytes = IETF.RFC.`5322`.Scan.run(&input, while: IETF.RFC.`2045`.Grammar.isTokenCharacter)
 
             guard !subtypeBytes.isEmpty else {
                 input.seek(to: start)
@@ -60,7 +61,7 @@
 
                 Scan.skipWhitespace(&input)
 
-                let nameBytes = Scan.run(&input, while: IETF.RFC.`2045`.Grammar.isTokenCharacter)
+                let nameBytes = IETF.RFC.`5322`.Scan.run(&input, while: IETF.RFC.`2045`.Grammar.isTokenCharacter)
 
                 guard
                     !nameBytes.isEmpty,
@@ -100,7 +101,7 @@
 
         static func value(_ input: inout Input) -> String? {
             guard Scan.take(&input, ASCII.Code.quotationMark) else {
-                let bytes = Scan.run(&input, while: IETF.RFC.`2045`.Grammar.isTokenCharacter)
+                let bytes = IETF.RFC.`5322`.Scan.run(&input, while: IETF.RFC.`2045`.Grammar.isTokenCharacter)
                 guard !bytes.isEmpty else { return nil }
                 return String(decoding: bytes, as: UTF8.self)
             }

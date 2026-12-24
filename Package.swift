@@ -42,7 +42,8 @@ let package = Package(
         ),
         .package(
             url: "https://github.com/rule-codes/ietf-rfc-5322",
-            branch: "main"
+            branch: "main",
+            traits: [.trait(name: "Coder", condition: .when(traits: ["Coder"]))]
         ),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
         .package(url: "https://github.com/rule-codes/coder", branch: "main"),

@@ -2,29 +2,15 @@
     public import ASCII
     public import Byte
     import Cursor
+    import IETF_RFC_5322
 
     @usableFromInline
     enum Scan {
     }
 
     extension Scan {
-        static func run<Input: Cursor.`Protocol`<Byte, Never>>(
-            _ input: inout Input,
-            while predicate: (Byte) -> Bool
-        ) -> [Byte] {
-            var bytes: [Byte] = []
-            while true {
-                let mark = input.checkpoint
-                guard let byte = input.next(), predicate(byte) else {
-                    input.seek(to: mark)
-                    return bytes
-                }
-                bytes.append(byte)
-            }
-        }
-
         static func skipWhitespace<Input: Cursor.`Protocol`<Byte, Never>>(_ input: inout Input) {
-            _ = run(&input, while: isWhitespace)
+            _ = IETF.RFC.`5322`.Scan.run(&input, while: isWhitespace)
         }
 
         static func take<Input: Cursor.`Protocol`<Byte, Never>>(
