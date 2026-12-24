@@ -33,7 +33,7 @@
                 guard byte.bitPattern < 0x80 else { return nil }
                 codes.append(ASCII.Code(unchecked: byte))
             }
-            return IETF.RFC.`4648`.Base64.decode(codes)
+            return IETF.RFC.`4648`.Base64.decode(codes, strictness: .lenient)
         }
     }
 #endif

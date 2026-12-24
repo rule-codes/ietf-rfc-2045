@@ -48,6 +48,11 @@
         }
 
         @Test
+        func `spaces and tabs between the codes are skipped`() {
+            #expect(IETF.RFC.`2045`.Base64.decode([Byte](utf8: " TW\tFu TWFu ")) == [Byte](utf8: "ManMan"))
+        }
+
+        @Test
         func `text outside the alphabet is refused`() {
             #expect(IETF.RFC.`2045`.Base64.decode([Byte](utf8: "not!!valid")) == nil)
             #expect(IETF.RFC.`2045`.Base64.decode([Byte](utf8: "é")) == nil)
