@@ -3,7 +3,6 @@
     public import Byte
     public import Coder
     public import Cursor
-    import IETF_RFC_5322
     import Parser
     import Serializer
 
@@ -25,7 +24,7 @@
 
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
             let start = input.checkpoint
-            let bytes = IETF.RFC.`5322`.Scan.run(&input, while: IETF.RFC.`2045`.Grammar.isTokenCharacter)
+            let bytes = input.take(while: IETF.RFC.`2045`.Grammar.isTokenCharacter)
             do throws(Failure) {
                 return try IETF.RFC.`2045`.Charset(ascii: bytes)
             } catch {

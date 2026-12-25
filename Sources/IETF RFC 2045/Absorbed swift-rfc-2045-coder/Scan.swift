@@ -2,7 +2,6 @@
     public import ASCII
     public import Byte
     import Cursor
-    import IETF_RFC_5322
 
     @usableFromInline
     enum Scan {
@@ -10,7 +9,7 @@
 
     extension Scan {
         static func skipWhitespace<Input: Cursor.`Protocol`<Byte, Never>>(_ input: inout Input) {
-            _ = IETF.RFC.`5322`.Scan.run(&input, while: isWhitespace)
+            _ = input.take(while: isWhitespace)
         }
 
         static func take<Input: Cursor.`Protocol`<Byte, Never>>(
