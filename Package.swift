@@ -76,6 +76,7 @@ let package = Package(
                 .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
                 .product(name: "IANA Media Types", package: "iana-media-types"),
                 .product(name: "ASCII", package: "ascii"),
+                .product(name: "ASCII Grammar", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648", condition: .when(traits: ["Coder"])),
@@ -97,6 +98,7 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 2045"),
                 .product(name: "ASCII", package: "ascii"),
+                .product(name: "ASCII Grammar", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "Coder", package: "coder"),
