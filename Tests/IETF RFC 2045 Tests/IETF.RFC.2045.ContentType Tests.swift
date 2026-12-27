@@ -262,7 +262,7 @@ struct `IETF.RFC.2045.ContentType Tests` {
     @Test
     func `a recovered content type keeps its type and the parameters that are sound`() throws {
         let type = try IETF.RFC.`2045`.ContentType(
-            recovering: [Byte](utf8: "application/pdf; name=\"café.pdf\"; foo*=bar; charset=utf-8")
+            recovering: [Byte](utf8: "application/pdf; name=\"café.pdf\"; foo*=bar; a b=c; charset=utf-8")
         )
 
         #expect(type.subtype.description == "pdf")
@@ -280,5 +280,66 @@ struct `IETF.RFC.2045.ContentType Tests` {
             try IETF.RFC.`2045`.ContentType.imageGIF(name: name),
         ]
         #expect(contentTypes.allSatisfy { $0.parameters[.name] == name })
+    }
+
+    @Test
+    func `a multipart alternative content type carries its boundary`() throws {
+        let contentType = try IETF.RFC.`2045`.ContentType.multipartAlternative(boundary: "b1")
+        #expect(contentType == (try IETF.RFC.`2045`.ContentType("multipart/alternative; boundary=b1")))
+    }
+
+    @Test
+    func `a content type without a charset, or with one that is no token, has none`() throws {
+        #expect(IETF.RFC.`2045`.ContentType.textPlain.charset == nil)
+        #expect(try IETF.RFC.`2045`.ContentType(#"text/plain; charset="utf 8""#).charset == nil)
+    }
+
+    @Test
+    func `a text form with an empty type is refused`() {
+        #expect(throws: IETF.RFC.`2045`.ContentType.Error.emptyType(" /plain")) {
+            try IETF.RFC.`2045`.ContentType(" /plain")
+        }
+    }
+
+    @Test
+    func `a solidus in a parameter does not separate the type`() {
+        #expect(throws: IETF.RFC.`2045`.ContentType.Error.missingSeparator("text; a=b/c")) {
+            try IETF.RFC.`2045`.ContentType("text; a=b/c")
+        }
+    }
+
+    @Test(arguments: [
+        ("text/plain; a", "Parameter is missing its '=' sign"),
+        ("text/plain; =b", "Parameter name cannot be empty"),
+        ("text/plain; a= ", "Parameter value is empty"),
+        ("text/plain; a=b c", "Parameter value must be a token or a quoted-string"),
+        ("text/plain; a=\"", "Parameter value must be a token or a quoted-string"),
+    ])
+    func `a malformed parameter is refused with its reason`(text: String, reason: String) {
+        #expect(throws: IETF.RFC.`2045`.ContentType.Error.invalidParameter(text, reason: reason)) {
+            try IETF.RFC.`2045`.ContentType(text)
+        }
+    }
+
+    @Test
+    func `the text form reads quoted pairs, empty segments and whitespace around the equals sign`() throws {
+        let contentType = try IETF.RFC.`2045`.ContentType(#"text/plain;; name = "a\"b;\\" ; x="";"#)
+        #expect(contentType.parameters == [.name: #"a"b;\"#, try .init("x"): ""])
+    }
+
+    @Test
+    func `a media type parameter that is no token, or is given twice, is refused`() throws {
+        let foreign = IETF.RFC.`6838`.MediaType(
+            type: .text,
+            subtype: try .init("plain"),
+            parameters: [.init(name: .init(__unchecked: (), rawValue: "a b"), value: "c")]
+        )
+        #expect(throws: IETF.RFC.`2045`.ContentType.Error.self) { try IETF.RFC.`2045`.ContentType(foreign) }
+        let twice = try IETF.RFC.`6838`.MediaType("text/plain; charset=utf-8")
+        #expect(
+            throws: IETF.RFC.`2045`.ContentType.Error.invalidParameter("charset", reason: "parameter name is repeated")
+        ) {
+            try IETF.RFC.`2045`.ContentType(twice, parameters: [.charset: "us-ascii"])
+        }
     }
 }

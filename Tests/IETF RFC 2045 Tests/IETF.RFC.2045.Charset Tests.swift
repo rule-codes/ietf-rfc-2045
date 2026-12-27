@@ -1,3 +1,4 @@
+import ASCII
 import Byte
 import IETF_RFC_2045
 import Testing
@@ -96,6 +97,24 @@ struct `IETF.RFC.2045.Charset Tests` {
     func `a charset read from bytes that are no token is refused with its text`() {
         #expect(throws: IETF.RFC.`2045`.Charset.Error.nonASCII("utf-8é")) {
             try IETF.RFC.`2045`.Charset(ascii: [Byte](utf8: "utf-8é"))
+        }
+    }
+
+    @Test
+    func `a valid charset identifier has a raw representation`() {
+        #expect(IETF.RFC.`2045`.Charset(rawValue: "utf-8") == .utf8)
+    }
+
+    @Test
+    func `the first character that is no token character is named, unless an octet is outside ASCII`() {
+        #expect {
+            try IETF.RFC.`2045`.Charset("a b;c")
+        } throws: { error in
+            guard case .invalidCharacter("a b;c", let byte, _)? = error as? IETF.RFC.`2045`.Charset.Error else { return false }
+            return byte.underlying == UInt8(ascii: " ")
+        }
+        #expect(throws: IETF.RFC.`2045`.Charset.Error.nonASCII("a b\u{80}")) {
+            try IETF.RFC.`2045`.Charset("a b\u{80}")
         }
     }
 }

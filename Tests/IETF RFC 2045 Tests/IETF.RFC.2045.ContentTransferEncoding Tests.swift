@@ -60,4 +60,23 @@ struct `IETF.RFC.2045.ContentTransferEncoding Tests` {
             try IETF.RFC.`2045`.ContentTransferEncoding("uuencode")
         }
     }
+
+    @Test
+    func `an encoding name outside ASCII is refused and named`() {
+        let error = IETF.RFC.`2045`.ContentTransferEncoding.Error.nonASCII("base64é")
+        #expect(throws: error) { try IETF.RFC.`2045`.ContentTransferEncoding("base64é") }
+        #expect(error.description == "Non-ASCII byte in 'base64é'")
+    }
+
+    @Test(arguments: ["base6", "base644", "base64 x", "base 64", "b\u{01}se64", "quoted\rprintable", "\u{17}bit"])
+    func `a name that only resembles an encoding is refused`(text: String) {
+        #expect(throws: IETF.RFC.`2045`.ContentTransferEncoding.Error.unrecognizedEncoding(text)) {
+            try IETF.RFC.`2045`.ContentTransferEncoding(text)
+        }
+    }
+
+    @Test
+    func `tabs around an encoding name are ignored`() throws {
+        #expect(try IETF.RFC.`2045`.ContentTransferEncoding("\t8BIT \t") == .eightBit)
+    }
 }

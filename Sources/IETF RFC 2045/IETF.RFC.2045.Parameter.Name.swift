@@ -87,29 +87,20 @@ extension IETF.RFC.`2045`.Parameter.Name {
             throw Error.empty
         }
 
-        guard IETF.RFC.`2045`.Grammar.isASCII(units) else {
+        let foreign: ASCII.Code?
+        do throws(ASCII.Code.Error) {
+            foreign = try IETF.RFC.`2045`.Grammar.firstForeign(in: units)
+        } catch {
             throw Error.nonASCII(text())
         }
-
-        for unit in units {
-
-            let code = ASCII.Code(unit)
-
-            guard code.isVisible else {
-                throw Error.invalidCharacter(
-                    text(),
-                    byte: code,
-                    reason: "Parameter names must not contain control characters or space"
-                )
-            }
-
-            guard !IETF.RFC.`2045`.Grammar.tspecials.contains(code) else {
-                throw Error.invalidCharacter(
-                    text(),
-                    byte: code,
-                    reason: "Parameter names must not contain tspecials: ()<>@,;:\\\"/[]?="
-                )
-            }
+        if let foreign {
+            throw Error.invalidCharacter(
+                text(),
+                byte: foreign,
+                reason: foreign.isVisible
+                    ? "Parameter names must not contain tspecials: ()<>@,;:\\\"/[]?="
+                    : "Parameter names must not contain control characters or space"
+            )
         }
     }
 }

@@ -46,44 +46,43 @@ extension IETF.RFC.`2045`.MIMEVersion {
 
     public init(_ string: some StringProtocol) throws(Error) {
         let text = String(string)
-        let units = text.utf8
-        guard units.allSatisfy({ $0 < 0x80 }) else {
+        guard text.utf8.allSatisfy({ $0 < 0x80 }) else {
             throw Error.nonASCII(text)
         }
 
-        var index = Self.skippingWhitespace(units, from: units.startIndex)
-        guard index != units.endIndex else {
+        var units = text.utf8.makeIterator()
+        var unit = units.next()
+        Self.skipWhitespace(from: &unit, in: &units)
+        guard unit != nil else {
             throw Error.empty
         }
 
-        guard let major = Self.number(units, from: &index),
-            index != units.endIndex, units[index] == UInt8(ascii: ".")
-        else {
+        guard let major = Self.number(from: &unit, in: &units), unit == UInt8(ascii: ".") else {
             throw Error.invalidFormat(text)
         }
-        units.formIndex(after: &index)
-        guard let minor = Self.number(units, from: &index) else {
+        unit = units.next()
+        guard let minor = Self.number(from: &unit, in: &units) else {
             throw Error.invalidFormat(text)
         }
-        index = Self.skippingWhitespace(units, from: index)
 
-        var comment: String?
-        if index != units.endIndex {
-            guard units[index] == UInt8(ascii: "(") else {
-                throw Error.invalidFormat(text)
-            }
-            var last = units.index(before: units.endIndex)
-            while last > index, Self.isWhitespace(units[last]) { units.formIndex(before: &last) }
-            guard units[last] == UInt8(ascii: ")"), last > index else {
-                throw Error.invalidComment(text, reason: "a comment must close with a parenthesis")
-            }
-            let inner = String(decoding: units[units.index(after: index)..<last], as: UTF8.self)
-            if let reason = Self.commentFault(inner) {
-                throw Error.invalidComment(inner, reason: reason)
-            }
-            comment = inner
+        Self.skipWhitespace(from: &unit, in: &units)
+
+        guard let open = unit else {
+            self.init(major: major, minor: minor, uncheckedComment: nil)
+            return
         }
-
+        guard open == UInt8(ascii: "(") else {
+            throw Error.invalidFormat(text)
+        }
+        var rest = text.utf8.drop { $0 != open }.dropFirst()
+        while let last = rest.last, Self.isWhitespace(last) { rest = rest.dropLast() }
+        guard rest.last == UInt8(ascii: ")") else {
+            throw Error.invalidComment(text, reason: "a comment must close with a parenthesis")
+        }
+        let comment = String(decoding: rest.dropLast(), as: UTF8.self)
+        if let reason = Self.commentFault(comment) {
+            throw Error.invalidComment(comment, reason: reason)
+        }
         self.init(major: major, minor: minor, uncheckedComment: comment)
     }
 
@@ -91,23 +90,20 @@ extension IETF.RFC.`2045`.MIMEVersion {
         unit == UInt8(ascii: " ") || unit == UInt8(ascii: "\t")
     }
 
-    private static func skippingWhitespace(_ units: String.UTF8View, from start: String.Index) -> String.Index {
-        var index = start
-        while index != units.endIndex, isWhitespace(units[index]) { units.formIndex(after: &index) }
-        return index
+    private static func skipWhitespace(from unit: inout UInt8?, in units: inout String.UTF8View.Iterator) {
+        while let blank = unit, isWhitespace(blank) { unit = units.next() }
     }
 
-    private static func number(_ units: String.UTF8View, from index: inout String.Index) -> UInt? {
-        let start = index
-        var value: UInt = 0
-        while index != units.endIndex, (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(units[index]) {
-            let (product, overflowA) = value.multipliedReportingOverflow(by: 10)
-            let (sum, overflowB) = product.addingReportingOverflow(UInt(units[index] - UInt8(ascii: "0")))
-            guard !overflowA, !overflowB else { return nil }
+    private static func number(from unit: inout UInt8?, in units: inout String.UTF8View.Iterator) -> UInt? {
+        var value: UInt?
+        while let digit = unit, digit >= UInt8(ascii: "0"), digit <= UInt8(ascii: "9") {
+            let (tens, isTooLarge) = (value ?? 0).multipliedReportingOverflow(by: 10)
+            let (sum, isOver) = tens.addingReportingOverflow(UInt(digit &- UInt8(ascii: "0")))
+            guard !isTooLarge, !isOver else { return nil }
             value = sum
-            units.formIndex(after: &index)
+            unit = units.next()
         }
-        return index > start ? value : nil
+        return value
     }
 
     static func commentFault(_ comment: String) -> String? {
@@ -122,10 +118,10 @@ extension IETF.RFC.`2045`.MIMEVersion {
             } else if unit == UInt8(ascii: "\\") {
                 escaped = true
             } else if unit == UInt8(ascii: "(") {
-                depth += 1
+                depth &+= 1
             } else if unit == UInt8(ascii: ")") {
-                depth -= 1
-                if depth < 0 { return "must not close a parenthesis it did not open" }
+                guard depth > 0 else { return "must not close a parenthesis it did not open" }
+                depth &-= 1
             }
         }
         if escaped { return "must not end in a lone backslash" }

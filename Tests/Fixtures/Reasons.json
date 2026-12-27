@@ -1,0 +1,58 @@
+[
+  {
+    "place": "Sources/IETF RFC 2045 Foundation Integration/IETF.RFC.2045.ContentType+Codable.swift init unseen",
+    "digest": "b668d39981713012-7c56cebfa4581dbb",
+    "claim": "safe",
+    "reason": "decodeIfPresent takes every type and key: it returns nil for a key that is missing or null and throws for any other mismatch. It gets the type [String: String] and the key CodingKeys.parameters, which this file declares.",
+    "writer": 10153
+  },
+  {
+    "place": "Sources/IETF RFC 2045/Absorbed swift-rfc-2045-coder/IETF.RFC.2045.ContentType+ASCII.swift serialize call",
+    "digest": "5bd45fe59d409ed5-f55b3d46a6cba93a",
+    "claim": "precondition",
+    "reason": "ASCII.Serializable.serialize(_:into:) can neither fail nor return nothing, and an octet from 0x80 has no ASCII code. Only the public initializer ContentType(__unchecked:mediaType:parameters:), or a name of RFC 6838 or 2045 made with its own __unchecked initializer, can hold such an octet: the caller promises ASCII there, and every other initializer refuses it. ietf-rfc-2231 and whatwg-html use these initializers, so they stay public. An exit test holds the boundary.",
+    "writer": 10153
+  },
+  {
+    "place": "Sources/IETF RFC 2045/Absorbed swift-rfc-2045-coder/Scan.swift append call",
+    "digest": "64981d5a667cbf27-433515020b4664ff",
+    "claim": "precondition",
+    "reason": "The text is the rawValue of a Charset, a Parameter.Name or a ContentTransferEncoding, written for ASCII.Serializable.serialize(_:into:), which can neither fail nor return nothing. Only the public __unchecked initializers of Charset and Parameter.Name can hold an octet from 0x80, which has no ASCII code: the caller promises ASCII there. ietf-rfc-2231 and whatwg-html use these initializers, so they stay public. An exit test holds the boundary.",
+    "writer": 10153
+  },
+  {
+    "place": "Sources/IETF RFC 2045/Absorbed swift-rfc-2045-coder/IETF.RFC.2045.ContentType+ASCII.swift IETF.RFC.`2045`.ContentType.capacity result",
+    "digest": "dce0f03ca8fc116f",
+    "claim": "unnoticeable",
+    "reason": "The number is only handed to reserveCapacity in write(_:into:_:) and in rawValue. The buffer grows by itself when it is too small, so a change moves speed and memory, never the bytes written.",
+    "writer": 10153
+  },
+  {
+    "place": "Sources/IETF RFC 2045/Absorbed swift-rfc-2045-coder/IETF.RFC.2045.ContentType+ASCII.swift IETF.RFC.`2045`.ContentType.forEachParameter comparison",
+    "digest": "4cdbb3ea41615910",
+    "claim": "unnoticeable",
+    "reason": "The guard only spares a sort. One parameter sorted is the same one parameter, so both branches call body with the same pairs in the same order.",
+    "writer": 10153
+  },
+  {
+    "place": "Sources/IETF RFC 2045/Absorbed swift-rfc-2045-coder/IETF.RFC.2045.Charset+ASCII.swift serialize call",
+    "digest": "8cacbb2b3d745961-075485aa398442bc",
+    "claim": "precondition",
+    "reason": "ASCII.Serializable.serialize(_:into:) can neither fail nor return nothing, and an octet from 0x80 has no ASCII code. Only the public initializer Charset(__unchecked:rawValue:) can hold such an octet: the caller promises ASCII there, and Charset.validate refuses it everywhere else. ietf-rfc-2231 and whatwg-html use these initializers, so they stay public. An exit test holds the boundary.",
+    "writer": 10153
+  },
+  {
+    "place": "Sources/IETF RFC 2045/Absorbed swift-rfc-2045-coder/IETF.RFC.2045.ContentTransferEncoding+ASCII.swift serialize call",
+    "digest": "08844ca376bf2d6f-cf962e56998fff2a",
+    "claim": "safe",
+    "reason": "The text is value.rawValue, and the five raw values that the enum ContentTransferEncoding declares hold only octets below 0x80.",
+    "writer": 10153
+  },
+  {
+    "place": "Sources/IETF RFC 2045/Absorbed swift-rfc-2045-coder/IETF.RFC.2045.Parameter.Name+ASCII.swift serialize call",
+    "digest": "90b8980979da787c-ac92efc2d715194c",
+    "claim": "precondition",
+    "reason": "ASCII.Serializable.serialize(_:into:) can neither fail nor return nothing, and an octet from 0x80 has no ASCII code. Only the public initializer Parameter.Name(__unchecked:rawValue:) can hold such an octet: the caller promises ASCII there, and Parameter.Name.validate refuses it everywhere else. ietf-rfc-2231 and whatwg-html use these initializers, so they stay public. An exit test holds the boundary.",
+    "writer": 10153
+  }
+]

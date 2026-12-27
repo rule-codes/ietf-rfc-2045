@@ -9,19 +9,19 @@
 
     extension IETF.RFC.`2045`.Base64 {
 
-        public static let lineLimit = 76
+        public static var lineLimit: Int { 76 }
 
         public static func encode(_ bytes: [Byte]) -> [ASCII.Code] {
-            let step = lineLimit / 4 * 3
+            let step = 57
             let length = (bytes.count + 2) / 3 * 4
             var output: [ASCII.Code] = []
             output.reserveCapacity(length + length / lineLimit * 2)
-            for start in stride(from: 0, to: bytes.count, by: step) {
-                if start > 0 {
+            for line in 0..<(bytes.count + step - 1) / step {
+                if line > 0 {
                     output.append(.cr)
                     output.append(.lf)
                 }
-                IETF.RFC.`4648`.Base64.encode(bytes[start..<min(start + step, bytes.count)], into: &output)
+                IETF.RFC.`4648`.Base64.encode(bytes.dropFirst(line * step).prefix(step), into: &output)
             }
             return output
         }

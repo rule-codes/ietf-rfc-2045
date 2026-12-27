@@ -93,119 +93,74 @@ extension IETF.RFC.`2045`.ContentType {
 
     public init(_ string: some StringProtocol) throws(Error) {
         let text = String(string)
-        try self.init(ascii: text.utf8.lazy.map(Byte.init(bitPattern:)))
+        try self.init(units: text.utf8) { text }
     }
 
     @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
+        try self.init(units: bytes.lazy.map(\.bitPattern)) { IETF.RFC.`2045`.Grammar.text(bytes) }
+    }
 
-        guard !bytes.isEmpty else {
+    @inlinable
+    init<Units: Swift::Collection>(
+        units: Units,
+        text: () -> String
+    ) throws(Error) where Units.Element == UInt8 {
+
+        guard !units.isEmpty else {
             throw Error.empty
         }
 
-        let mediaType = bytes.prefix { $0.bitPattern != 0x3B }
-        if !mediaType.contains(where: { $0.bitPattern == 0x2F }), bytes.allSatisfy({ $0.bitPattern < 0x80 }) {
-            throw Error.missingSeparator(IETF.RFC.`2045`.Grammar.text(bytes))
+        guard IETF.RFC.`2045`.Grammar.isASCII(units) else {
+            throw Error.nonASCII(text())
         }
 
-        let codes: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            codes = try IETF.RFC.`2045`.Grammar.codes(bytes)
-        } catch {
-            throw Error.nonASCII(IETF.RFC.`2045`.Grammar.text(bytes))
+        guard units.prefix(while: { $0 != ASCII.Code.semicolon.underlying }).contains(ASCII.Code.solidus.underlying)
+        else {
+            throw Error.missingSeparator(text())
         }
 
-        try self.init(codes: codes)
+        try self.init(separated: units.map(Byte.init(bitPattern:)))
     }
 
     @usableFromInline
-    init(codes: [ASCII.Code]) throws(Error) {
+    init(separated bytes: [Byte]) throws(Error) {
 
-        let text = IETF.RFC.`2045`.Grammar.string(codes)
+        let (mediaType, list) = IETF.RFC.`2045`.Grammar.divided(bytes[...], at: .semicolon)
+        let (type, subtype) = IETF.RFC.`2045`.Grammar.divided(mediaType, at: .solidus)
 
-        let mediaTypeCodes: ArraySlice<ASCII.Code>
-        let parameterCodes: ArraySlice<ASCII.Code>?
+        let typeBytes = IETF.RFC.`2045`.Grammar.trimmingWhitespace(type)
+        let subtypeBytes = IETF.RFC.`2045`.Grammar.trimmingWhitespace(subtype)
 
-        if let firstSemicolon = codes.firstIndex(of: ASCII.Code.semicolon) {
-            mediaTypeCodes = codes[..<firstSemicolon]
-            parameterCodes = codes[(firstSemicolon + 1)...]
-        } else {
-            mediaTypeCodes = ArraySlice(codes)
-            parameterCodes = nil
+        guard !typeBytes.isEmpty else {
+            throw Error.emptyType(IETF.RFC.`2045`.Grammar.text(bytes))
         }
 
-        guard let solidus = mediaTypeCodes.firstIndex(of: ASCII.Code.solidus) else {
-            throw Error.missingSeparator(text)
-        }
-
-        let typeCodes = IETF.RFC.`2045`.Grammar.trimmingWhitespace(mediaTypeCodes[..<solidus])
-        let subtypeCodes = IETF.RFC.`2045`.Grammar.trimmingWhitespace(
-            mediaTypeCodes[(solidus + 1)...]
-        )
-
-        guard !typeCodes.isEmpty else {
-            throw Error.emptyType(text)
-        }
-
-        guard !subtypeCodes.isEmpty else {
-            throw Error.emptySubtype(text)
+        guard !subtypeBytes.isEmpty else {
+            throw Error.emptySubtype(IETF.RFC.`2045`.Grammar.text(bytes))
         }
 
         var parameters: [IETF.RFC.`2045`.Parameter.Name: String] = [:]
 
-        if let parameterCodes {
-            for segment in Self.parameterSegments(parameterCodes) {
-                guard let parameter = try Self.parameter(segment, in: text) else {
-                    continue
-                }
-                parameters[parameter.name] = parameter.value
+        var remaining: ArraySlice<Byte>? = list
+        while let segment = IETF.RFC.`2045`.Grammar.nextSegment(of: &remaining) {
+            guard let parameter = try Self.parameter(segment, in: bytes) else {
+                continue
             }
+            parameters[parameter.name] = parameter.value
         }
 
         try self.init(
-            type: IETF.RFC.`2045`.Grammar.string(typeCodes),
-            subtype: IETF.RFC.`2045`.Grammar.string(subtypeCodes),
+            type: IETF.RFC.`2045`.Grammar.text(typeBytes),
+            subtype: IETF.RFC.`2045`.Grammar.text(subtypeBytes),
             parameters: parameters
         )
     }
 
-    private static func parameterSegments(
-        _ codes: ArraySlice<ASCII.Code>
-    ) -> [ArraySlice<ASCII.Code>] {
-
-        var segments: [ArraySlice<ASCII.Code>] = []
-        var segmentStart = codes.startIndex
-        var inQuotedString = false
-        var inQuotedPair = false
-
-        for index in codes.indices {
-
-            let code = codes[index]
-
-            if inQuotedPair {
-                inQuotedPair = false
-            } else if inQuotedString {
-                if code == ASCII.Code.reverseSolidus {
-                    inQuotedPair = true
-                } else if code == ASCII.Code.quotationMark {
-                    inQuotedString = false
-                }
-            } else if code == ASCII.Code.quotationMark {
-                inQuotedString = true
-            } else if code == ASCII.Code.semicolon {
-                segments.append(codes[segmentStart..<index])
-                segmentStart = index + 1
-            }
-        }
-
-        segments.append(codes[segmentStart...])
-        return segments
-    }
-
     private static func parameter(
-        _ segment: ArraySlice<ASCII.Code>,
-        in text: String
+        _ segment: ArraySlice<Byte>,
+        in bytes: [Byte]
     ) throws(Error) -> (name: IETF.RFC.`2045`.Parameter.Name, value: String)? {
 
         let trimmed = IETF.RFC.`2045`.Grammar.trimmingWhitespace(segment)
@@ -214,55 +169,40 @@ extension IETF.RFC.`2045`.ContentType {
             return nil
         }
 
-        guard let equals = trimmed.firstIndex(of: ASCII.Code.equalsSign) else {
-            throw Error.invalidParameter(text, reason: "Parameter is missing its '=' sign")
+        let (nameBytes, assigned) = IETF.RFC.`2045`.Grammar.divided(trimmed, at: .equalsSign)
+        guard nameBytes.count < trimmed.count else {
+            throw Error.invalidParameter(
+                IETF.RFC.`2045`.Grammar.text(bytes),
+                reason: "Parameter is missing its '=' sign"
+            )
         }
-
-        let nameCodes = IETF.RFC.`2045`.Grammar.trimmingWhitespace(trimmed[..<equals])
-        let valueCodes = IETF.RFC.`2045`.Grammar.trimmingWhitespace(trimmed[(equals + 1)...])
 
         let name: IETF.RFC.`2045`.Parameter.Name
         do throws(IETF.RFC.`2045`.Parameter.Name.Error) {
             name = try IETF.RFC.`2045`.Parameter.Name(
-                ascii: nameCodes.lazy.map({ $0.byte })
+                ascii: IETF.RFC.`2045`.Grammar.trimmingWhitespace(nameBytes)
             )
         } catch {
-            throw Error.invalidParameter(text, reason: error.description)
+            throw Error.invalidParameter(IETF.RFC.`2045`.Grammar.text(bytes), reason: error.description)
         }
 
-        let isQuoted =
-            valueCodes.count >= 2
-            && valueCodes.first == ASCII.Code.quotationMark
-            && valueCodes.last == ASCII.Code.quotationMark
-
-        guard isQuoted else {
-            guard !valueCodes.isEmpty else {
-                throw Error.invalidParameter(text, reason: "Parameter value is empty")
-            }
-            guard valueCodes.allSatisfy(IETF.RFC.`2045`.Grammar.isTokenCharacter) else {
-                throw Error.invalidParameter(
-                    text,
-                    reason: "Parameter value must be a token or a quoted-string"
-                )
-            }
-            return (name, IETF.RFC.`2045`.Grammar.string(valueCodes))
+        let valueBytes = IETF.RFC.`2045`.Grammar.trimmingWhitespace(assigned)
+        if let content = IETF.RFC.`2045`.Grammar.quotedContent(valueBytes) {
+            return (name, IETF.RFC.`2045`.Grammar.text(content))
         }
-
-        var unescaped: [ASCII.Code] = []
-        unescaped.reserveCapacity(valueCodes.count)
-        var escaped = false
-        for code in valueCodes.dropFirst().dropLast() {
-            if escaped {
-                unescaped.append(code)
-                escaped = false
-            } else if code == ASCII.Code.reverseSolidus {
-                escaped = true
-            } else {
-                unescaped.append(code)
-            }
+        guard !valueBytes.isEmpty else {
+            throw Error.invalidParameter(
+                IETF.RFC.`2045`.Grammar.text(bytes),
+                reason: "Parameter value is empty"
+            )
         }
-
-        return (name, IETF.RFC.`2045`.Grammar.string(unescaped))
+        guard valueBytes.allSatisfy({ IETF.RFC.`2045`.Grammar.isTokenCharacter($0) }) else {
+            throw Error.invalidParameter(
+                IETF.RFC.`2045`.Grammar.text(bytes),
+                reason: "Parameter value must be a token or a quoted-string"
+            )
+        }
+        return (name, IETF.RFC.`2045`.Grammar.text(valueBytes))
     }
 }
 

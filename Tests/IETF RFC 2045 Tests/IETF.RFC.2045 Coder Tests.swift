@@ -81,6 +81,41 @@
             #expect(input.count == 10)
         }
 
+        @Test(arguments: [
+            (" /plain", IETF.RFC.`2045`.ContentType.Error.emptyType("")),
+            (" text/;", .emptySubtype("text")),
+            ("text/*", .invalidName("*", .invalidFirst(UInt8(ascii: "*")))),
+        ])
+        func `restores the cursor when the media type is refused`(
+            text: String,
+            error: IETF.RFC.`2045`.ContentType.Error
+        ) {
+            var input = [Byte](utf8: text)[...]
+            #expect(throws: error) { try IETF.RFC.`2045`.ContentType.coder.parse(&input) }
+            #expect(input == [Byte](utf8: text)[...])
+        }
+
+        @Test(arguments: [" ", "\t x", " ; b", "; =b", "; a=", "; a=;", #"; a="b"#, #"; a="b\""#, "; a:b", ";", "é"])
+        func `leaves what is no parameter unread`(rest: String) throws {
+            var input = [Byte](utf8: "text/plain" + rest)[...]
+            #expect(try IETF.RFC.`2045`.ContentType.coder.parse(&input) == .textPlain)
+            #expect(String(decoding: input, as: UTF8.self) == rest)
+        }
+
+        @Test
+        func `reads whitespace around the media type and its semicolon`() throws {
+            var input = [Byte](utf8: "\t text/plain ;\tcharset=UTF-8")[...]
+            #expect(try IETF.RFC.`2045`.ContentType.coder.parse(&input) == .textPlainUTF8)
+            #expect(input.isEmpty)
+        }
+
+        @Test
+        func `reads quoted pairs`() throws {
+            var input = [Byte](utf8: #"text/plain; name="a\"b\\c";"#)[...]
+            #expect(try IETF.RFC.`2045`.ContentType.coder.parse(&input).parameters == [.name: #"a"b\c"#])
+            #expect(input.count == 1)
+        }
+
         @Test
         func `serializes the canonical field value with its parameters sorted`() throws {
             let contentType = try IETF.RFC.`2045`.ContentType(
@@ -186,6 +221,12 @@
         }
 
         @Test
+        func `reads whitespace before a mechanism name`() throws {
+            var input = [Byte](utf8: " \t8bit")[...]
+            #expect(try IETF.RFC.`2045`.ContentTransferEncoding.coder.parse(&input) == .eightBit)
+        }
+
+        @Test
         func `restores the cursor on an unknown mechanism name`() {
             var input = [Byte](utf8: "uuencode")[...]
             #expect(
@@ -282,6 +323,15 @@
         }
 
         @Test
+        func `restores the cursor on an empty parameter name`() {
+            var input = [Byte](utf8: "=abc")[...]
+            #expect(throws: IETF.RFC.`2045`.Parameter.Name.Error.empty) {
+                try IETF.RFC.`2045`.Parameter.Name.coder.parse(&input)
+            }
+            #expect(input.count == 4)
+        }
+
+        @Test
         func `serializes a parameter name`() throws {
             var buffer: [Byte] = []
             try IETF.RFC.`2045`.Parameter.Name.coder.serialize(.charset, into: &buffer)
@@ -301,6 +351,38 @@
             var input = bytes[...]
             #expect(try IETF.RFC.`2045`.Parameter.Name.coder.parse(&input) == IETF.RFC.`2045`.Parameter.Name.charset)
         }
+    }
+
+    extension `IETF.RFC.2045 Tests`.Coder {
+
+        @Test
+        func `text up to 0x7F writes itself into an ASCII buffer`() throws {
+            let contentType = try IETF.RFC.`2045`.ContentType(type: "text", subtype: "plain", parameters: [.name: "\u{7F}"])
+            var buffer: [ASCII.Code] = []
+            IETF.RFC.`2045`.ContentType.serialize(contentType, into: &buffer)
+            #expect(String(decoding: buffer.map(\.underlying), as: UTF8.self) == "text/plain; name=\"\u{7F}\"")
+        }
+
+        #if os(macOS) || os(Linux) || os(Windows)
+            @Test(.timeLimit(.minutes(1)))
+            func `unchecked text from 0x80 stops a write into an ASCII buffer`() async {
+                await #expect(processExitsWith: .failure) {
+                    var buffer: [ASCII.Code] = []
+                    IETF.RFC.`2045`.Charset.serialize(.init(__unchecked: (), rawValue: "\u{80}"), into: &buffer)
+                }
+                await #expect(processExitsWith: .failure) {
+                    var buffer: [ASCII.Code] = []
+                    IETF.RFC.`2045`.Parameter.Name.serialize(.init(__unchecked: (), rawValue: "\u{80}"), into: &buffer)
+                }
+                await #expect(processExitsWith: .failure) {
+                    var buffer: [ASCII.Code] = []
+                    IETF.RFC.`2045`.ContentType.serialize(
+                        .init(__unchecked: (), mediaType: IETF.RFC.`2045`.ContentType.textPlain.mediaType, parameters: [.name: "\u{80}"]),
+                        into: &buffer
+                    )
+                }
+            }
+        #endif
     }
 
     extension `IETF.RFC.2045 Tests`.Coder.`MIME headers` {

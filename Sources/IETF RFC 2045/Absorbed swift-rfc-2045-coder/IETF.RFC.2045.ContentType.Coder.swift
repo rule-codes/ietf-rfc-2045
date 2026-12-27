@@ -62,18 +62,15 @@
 
                 let nameBytes = input.take(while: IETF.RFC.`2045`.Grammar.isTokenCharacter)
 
-                guard
-                    !nameBytes.isEmpty,
-                    Scan.take(&input, ASCII.Code.equalsSign)
-                else {
-                    input.seek(to: mark)
-                    break fields
-                }
-
                 let name: IETF.RFC.`2045`.Parameter.Name
                 do throws(IETF.RFC.`2045`.Parameter.Name.Error) {
                     name = try IETF.RFC.`2045`.Parameter.Name(ascii: nameBytes)
                 } catch {
+                    input.seek(to: mark)
+                    break fields
+                }
+
+                guard Scan.take(&input, ASCII.Code.equalsSign) else {
                     input.seek(to: mark)
                     break fields
                 }

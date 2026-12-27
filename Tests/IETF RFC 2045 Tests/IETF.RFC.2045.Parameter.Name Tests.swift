@@ -1,3 +1,4 @@
+import ASCII
 import Byte
 import IETF_RFC_2045
 import Testing
@@ -82,5 +83,33 @@ struct `IETF.RFC.2045.Parameter.Name Tests` {
     func `a parameter name has a raw representation only when it is a token`() {
         #expect(IETF.RFC.`2045`.Parameter.Name(rawValue: "Charset") == .charset)
         #expect(IETF.RFC.`2045`.Parameter.Name(rawValue: "a b") == nil)
+    }
+
+    @Test(arguments: [
+        ("a b", UInt8(ascii: " "), "Parameter names must not contain control characters or space"),
+        ("a\u{7F}", 0x7F, "Parameter names must not contain control characters or space"),
+        ("a=b", UInt8(ascii: "="), "Parameter names must not contain tspecials: ()<>@,;:\\\"/[]?="),
+    ])
+    func `a refused name says which character it refuses and why`(text: String, unit: UInt8, expected: String) {
+        #expect {
+            try IETF.RFC.`2045`.Parameter.Name(text)
+        } throws: { error in
+            guard case .invalidCharacter(text, let byte, let reason)? = error as? IETF.RFC.`2045`.Parameter.Name.Error
+            else { return false }
+            return byte.underlying == unit && reason == expected
+        }
+    }
+
+    @Test(arguments: [
+        ("attachment", []),
+        ("attachment; size", []),
+        ("attachment; =1; a=; b=\"\"", ["b="]),
+        ("a=1; b=2;", ["b=2"]),
+        ("x; a = 1 ;\tb=\r\n2", ["a=1", "b=2"]),
+        ("x; a=\"1;\\\\\";b=\"", ["a=1;\\", "b=\""]),
+        ("\"x;\"; a=\\;b=2", ["a=\\", "b=2"]),
+    ])
+    func `attributes are read after the first segment and malformed ones are left out`(text: String, expected: [String]) {
+        #expect(IETF.RFC.`2045`.Parameter.attributes([Byte](utf8: text)).map { "\($0.name)=\($0.value)" } == expected)
     }
 }

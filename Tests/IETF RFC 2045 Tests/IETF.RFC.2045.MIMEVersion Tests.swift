@@ -74,4 +74,54 @@ struct `IETF.RFC.2045.MIMEVersion Tests` {
     func `a comment may hold a tab`() throws {
         #expect(try IETF.RFC.`2045`.MIMEVersion("1.0 (a\tb)").comment == "a\tb")
     }
+
+    @Test(arguments: ["1x0", "1.", ".0", "1.x", "18446744073709551616.0", "1.18446744073709551616", "+1.0", "1.0 x)"])
+    func `a field body without two numbers and a period is refused`(text: String) {
+        #expect(throws: IETF.RFC.`2045`.MIMEVersion.Error.invalidFormat(text)) {
+            try IETF.RFC.`2045`.MIMEVersion(text)
+        }
+    }
+
+    @Test
+    func `a number may be the largest and may start with zeros`() throws {
+        let version = try IETF.RFC.`2045`.MIMEVersion("18446744073709551615.007")
+        #expect(version.major == 18_446_744_073_709_551_615)
+        #expect(version.minor == 7)
+    }
+
+    @Test
+    func `a comment may be empty and whitespace may follow it`() throws {
+        #expect(try IETF.RFC.`2045`.MIMEVersion("1.0 () \t").comment?.isEmpty == true)
+    }
+
+    @Test(arguments: ["1.0 (", "1.0 ( ", "1.0 (a"])
+    func `a comment that does not end in a parenthesis is refused`(text: String) {
+        #expect(
+            throws: IETF.RFC.`2045`.MIMEVersion.Error.invalidComment(
+                text,
+                reason: "a comment must close with a parenthesis"
+            )
+        ) {
+            try IETF.RFC.`2045`.MIMEVersion(text)
+        }
+    }
+
+    @Test(arguments: [
+        ("a\nb", "must be printable 7-bit ASCII, with no CR or LF"),
+        ("a\u{7F}", "must be printable 7-bit ASCII, with no CR or LF"),
+        ("a\\", "must not end in a lone backslash"),
+        ("(a", "must close every parenthesis it opens"),
+        ("a)(", "must not close a parenthesis it did not open"),
+    ])
+    func `a comment that is no RFC 822 comment is refused with its reason`(comment: String, reason: String) {
+        #expect(throws: IETF.RFC.`2045`.MIMEVersion.Error.invalidComment(comment, reason: reason)) {
+            try IETF.RFC.`2045`.MIMEVersion(major: 1, minor: 0, comment: comment)
+        }
+    }
+
+    @Test
+    func `a comment may nest parentheses deeply`() throws {
+        let nested = String(repeating: "(", count: 10_000) + String(repeating: ")", count: 10_000)
+        #expect(try IETF.RFC.`2045`.MIMEVersion("1.0 (\(nested))").comment == nested)
+    }
 }

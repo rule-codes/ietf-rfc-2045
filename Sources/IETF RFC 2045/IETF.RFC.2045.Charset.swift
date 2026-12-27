@@ -88,19 +88,18 @@ extension IETF.RFC.`2045`.Charset {
             throw Error.empty
         }
 
-        guard IETF.RFC.`2045`.Grammar.isASCII(units) else {
+        let foreign: ASCII.Code?
+        do throws(ASCII.Code.Error) {
+            foreign = try IETF.RFC.`2045`.Grammar.firstForeign(in: units)
+        } catch {
             throw Error.nonASCII(text())
         }
-
-        for unit in units {
-            let code = ASCII.Code(unit)
-            guard IETF.RFC.`2045`.Grammar.isTokenCharacter(code) else {
-                throw Error.invalidCharacter(
-                    text(),
-                    byte: code,
-                    reason: "Charset identifiers must be tokens: no space, controls or tspecials ()<>@,;:\\\"/[]?="
-                )
-            }
+        if let foreign {
+            throw Error.invalidCharacter(
+                text(),
+                byte: foreign,
+                reason: "Charset identifiers must be tokens: no space, controls or tspecials ()<>@,;:\\\"/[]?="
+            )
         }
     }
 }

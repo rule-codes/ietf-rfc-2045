@@ -69,34 +69,36 @@ extension IETF.RFC.`2045`.ContentTransferEncoding {
             throw Error.nonASCII(text())
         }
 
-        var trimmedStart: Units.Index?
-        var trimmedEnd = units.startIndex
-        var index = units.startIndex
-        while index != units.endIndex {
-            let next = units.index(after: index)
-            let code = ASCII.Code(units[index])
-            if code != ASCII.Code.space && code != ASCII.Code.htab {
-                if trimmedStart == nil { trimmedStart = index }
-                trimmedEnd = next
-            }
-            index = next
-        }
-
-        guard let trimmedStart else {
+        let name = units.drop { Self.isBlank($0) }
+        guard !name.isEmpty else {
             throw Error.empty
         }
 
-        let trimmed = units[trimmedStart..<trimmedEnd]
-        for contentTransferEncoding in Self.all
-        where trimmed.elementsEqual(
-            contentTransferEncoding.rawValue.utf8,
-            by: { ASCII.Code($0).lowercased().underlying == $1 }
-        ) {
+        for contentTransferEncoding in Self.all where contentTransferEncoding.isNamed(by: name) {
             self = contentTransferEncoding
             return
         }
 
         throw Error.unrecognizedEncoding(text())
+    }
+
+    @inlinable
+    static func isBlank(_ unit: UInt8) -> Bool {
+        unit == ASCII.Code.space.underlying || unit == ASCII.Code.htab.underlying
+    }
+
+    @inlinable
+    func isNamed<Units: Swift::Collection>(by units: Units) -> Bool where Units.Element == UInt8 {
+        var units = units.makeIterator()
+        for expected in rawValue.utf8 {
+            guard let unit = units.next(),
+                unit == expected || ASCII.Classification.isUppercase(unit) && unit | 0x20 == expected
+            else { return false }
+        }
+        while let unit = units.next() {
+            guard Self.isBlank(unit) else { return false }
+        }
+        return true
     }
 
     @usableFromInline

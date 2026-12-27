@@ -23,14 +23,7 @@
         public typealias Failure = IETF.RFC.`2045`.Charset.Error
 
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
-            let start = input.checkpoint
-            let bytes = input.take(while: IETF.RFC.`2045`.Grammar.isTokenCharacter)
-            do throws(Failure) {
-                return try IETF.RFC.`2045`.Charset(ascii: bytes)
-            } catch {
-                input.seek(to: start)
-                throw error
-            }
+            try IETF.RFC.`2045`.Charset(ascii: input.take(while: IETF.RFC.`2045`.Grammar.isTokenCharacter))
         }
 
         public borrowing func serialize(
