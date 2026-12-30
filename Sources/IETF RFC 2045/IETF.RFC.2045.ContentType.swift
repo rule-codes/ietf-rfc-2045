@@ -99,7 +99,7 @@ extension IETF.RFC.`2045`.ContentType {
     @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        try self.init(units: bytes.lazy.map(\.bitPattern)) { IETF.RFC.`2045`.Grammar.text(bytes) }
+        try self.init(units: bytes.lazy.map { $0.bitPattern }) { IETF.RFC.`2045`.Grammar.text(bytes) }
     }
 
     @inlinable

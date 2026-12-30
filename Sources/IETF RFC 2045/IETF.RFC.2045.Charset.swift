@@ -71,7 +71,7 @@ extension IETF.RFC.`2045`.Charset {
     @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        try Self.validate(bytes.lazy.map(\.bitPattern)) { IETF.RFC.`2045`.Grammar.text(bytes) }
+        try Self.validate(bytes.lazy.map { $0.bitPattern }) { IETF.RFC.`2045`.Grammar.text(bytes) }
         self.init(
             __unchecked: (),
             rawValue: IETF.RFC.`2045`.Grammar.text(bytes).uppercased()
