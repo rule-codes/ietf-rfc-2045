@@ -9,6 +9,7 @@
     import Parser
     import IETF_RFC_5322
     import Serializer
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Suite
@@ -181,7 +182,7 @@
             #expect(String(decoding: buffer.lazy.map(\.underlying), as: UTF8.self) == "image/svg+xml")
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `every value writes itself into a byte buffer`() throws {
             let quoted = try IETF.RFC.`2045`.ContentType(
                 type: "text",
@@ -364,7 +365,7 @@
         }
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `unchecked text from 0x80 stops a write into an ASCII buffer`() async {
                 await #expect(processExitsWith: .failure) {
                     var buffer: [ASCII.Code] = []
