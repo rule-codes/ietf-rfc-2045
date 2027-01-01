@@ -107,7 +107,7 @@ let package = Package(
                 .product(name: "Parser", package: "parser", condition: .when(traits: ["Coder"])),
                 .product(name: "Serializer", package: "serializer", condition: .when(traits: ["Coder"])),
                 .product(name: "Binary", package: "binary", condition: .when(traits: ["Coder"])),
-                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["Coder"])),
             ]
         ),
         .testTarget(
