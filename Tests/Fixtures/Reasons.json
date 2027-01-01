@@ -1,12 +1,5 @@
 [
   {
-    "place": "Sources/IETF RFC 2045 Foundation Integration/IETF.RFC.2045.ContentType+Codable.swift init unseen",
-    "digest": "4516e6fc333781fa-ad3bc22629a29f15",
-    "claim": "safe",
-    "reason": "decodeIfPresent takes every type and key: it returns nil for a key that is missing or null and throws for any other mismatch. It gets the type [String: String] and the key CodingKeys.parameters, which this file declares.",
-    "writer": 11713
-  },
-  {
     "place": "Sources/IETF RFC 2045/Absorbed swift-rfc-2045-coder/IETF.RFC.2045.ContentType+ASCII.swift serialize call",
     "digest": "8e762bfc4816f2b7-13b4bbba19643e36",
     "claim": "precondition",
