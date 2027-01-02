@@ -28,7 +28,7 @@
     extension [Byte] {
 
         public init(_ charset: IETF.RFC.`2045`.Charset) {
-            self = [Byte](charset.description.utf8.lazy.map(Byte.init(bitPattern:)))
+            self = [Byte](bitPatterns: charset.description.utf8)
         }
     }
 #endif

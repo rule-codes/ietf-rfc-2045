@@ -30,7 +30,7 @@
     extension [Byte] {
 
         public init(_ name: IETF.RFC.`2045`.Parameter.Name) {
-            self = [Byte](name.description.utf8.lazy.map(Byte.init(bitPattern:)))
+            self = [Byte](bitPatterns: name.description.utf8)
         }
     }
 #endif

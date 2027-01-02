@@ -160,7 +160,7 @@
         }
 
         public init(_ contentType: IETF.RFC.`2045`.ContentType.Type) {
-            self = [Byte]("Content-Type".utf8.lazy.map(Byte.init(bitPattern:)))
+            self = [Byte](utf8: "Content-Type")
         }
     }
 #endif

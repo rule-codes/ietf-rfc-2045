@@ -192,7 +192,7 @@
             func text(_ write: (inout [Byte]) -> Void) -> String {
                 var buffer: [Byte] = []
                 write(&buffer)
-                return String(decoding: buffer.lazy.map(\.bitPattern), as: UTF8.self)
+                return String(decoding: buffer, as: UTF8.self)
             }
             #expect(text { IETF.RFC.`2045`.ContentType.serialize(quoted, into: &$0) } == quoted.rawValue)
             #expect(text { IETF.RFC.`2045`.Charset.serialize(.utf8, into: &$0) } == "UTF-8")

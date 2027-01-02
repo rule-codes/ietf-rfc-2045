@@ -30,11 +30,11 @@
     extension [Byte] {
 
         public init(_ contentTransferEncoding: IETF.RFC.`2045`.ContentTransferEncoding) {
-            self = [Byte](contentTransferEncoding.rawValue.utf8.lazy.map(Byte.init(bitPattern:)))
+            self = [Byte](bitPatterns: contentTransferEncoding.rawValue.utf8)
         }
 
         public init(_ contentTransferEncoding: IETF.RFC.`2045`.ContentTransferEncoding.Type) {
-            self = [Byte]("Content-Transfer-Encoding".utf8.lazy.map(Byte.init(bitPattern:)))
+            self = [Byte](utf8: "Content-Transfer-Encoding")
         }
     }
 #endif

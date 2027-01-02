@@ -10,10 +10,10 @@
         static let charset = IETF.RFC.`2045`.Charset.utf8
         static let parameterName = IETF.RFC.`2045`.Parameter.Name.charset
         static let encoding = IETF.RFC.`2045`.ContentTransferEncoding.base64
-        static let charsetBytes: [Byte] = "utf-8".utf8.map(Byte.init(bitPattern:))
-        static let encodingBytes: [Byte] = "base64".utf8.map(Byte.init(bitPattern:))
-        static let encodedBytes: [Byte] = "TWFu".utf8.map(Byte.init(bitPattern:))
-        static let typeBytes: [Byte] = "text/plain".utf8.map(Byte.init(bitPattern:))
+        static let charsetBytes: [Byte] = [Byte](utf8: "utf-8")
+        static let encodingBytes: [Byte] = [Byte](utf8: "base64")
+        static let encodedBytes: [Byte] = [Byte](utf8: "TWFu")
+        static let typeBytes: [Byte] = [Byte](utf8: "text/plain")
 
         @Test
         func `[Byte].init(_:) builds the array it returns from a Charset`() {
