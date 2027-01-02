@@ -128,4 +128,8 @@
             IETF.RFC.`2045`.ContentType.write(output, into: &buffer) { Byte(bitPattern: $0) }
         }
     }
+
+    extension IETF.RFC.`2045`.ContentType.Coder: Swift.Sendable where Input: Swift.Sendable, Buffer: Swift.Sendable {}
+    extension IETF.RFC.`2045`.ContentType.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`2045`.ContentType.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif

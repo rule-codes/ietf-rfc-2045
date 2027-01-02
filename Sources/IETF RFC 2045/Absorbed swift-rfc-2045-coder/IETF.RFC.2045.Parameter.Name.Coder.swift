@@ -33,4 +33,8 @@
             Scan.append(output.description, into: &buffer)
         }
     }
+
+    extension IETF.RFC.`2045`.Parameter.Name.Coder: Swift.Sendable where Input: Swift.Sendable, Buffer: Swift.Sendable {}
+    extension IETF.RFC.`2045`.Parameter.Name.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`2045`.Parameter.Name.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif
